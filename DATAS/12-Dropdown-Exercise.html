@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Interactive English Learning - Choose the Correct Answer</title>
+    <style>
+        /* ==========================================================================
+           CSS VARIABLES & RESET
+           ========================================================================== */
+        :root {
+            --primary-color: #4A90E2;
+            --success-color: #2ECC71;
+            --error-color: #E74C3C;
+            --bg-color: #F8F9FA;
+            --card-bg: #FFFFFF;
+            --text-main: #333333;
+            --text-muted: #777777;
+            --toolbar-bg: #FFFFFF;
+            --border-radius: 12px;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --header-height: 55px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.4;
+            overflow-x: hidden;
+        }
+
+        /* ==========================================================================
+           TOOLBAR
+           ========================================================================== */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: var(--header-height);
+            background-color: var(--toolbar-bg);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 10px;
+            z-index: 1000;
+        }
+
+        .toolbar-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background-color 0.2s, transform 0.1s;
+            color: var(--primary-color);
+        }
+
+        .icon-btn:hover { background-color: rgba(74, 144, 226, 0.1); }
+        .icon-btn:active { transform: scale(0.95); }
+        .icon-btn svg { width: 22px; height: 22px; fill: currentColor; }
+
+        .lesson-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary-color);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 200px;
+        }
+
+        .score-board {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            background: var(--bg-color);
+            padding: 4px 12px;
+            border-radius: 15px;
+        }
+
+        .score-correct { color: var(--success-color); }
+        .score-wrong { color: var(--error-color); }
+
+        .progress-container {
+            width: 120px;
+            height: 10px;
+            background: #E0E0E0;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--success-color);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        input[type=range] {
+            width: 70px;
+            accent-color: var(--primary-color);
+            cursor: pointer;
+        }
+
+        /* ==========================================================================
+           MAIN LAYOUT - 2 CỘT
+           ========================================================================== */
+        main {
+            padding: calc(var(--header-height) + 15px) 15px 15px 15px; 
+            max-width: 1400px;
+            margin: 0 auto;
+            min-height: 100vh;
+        }
+
+        #questions-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            width: 100%;
+            padding-bottom: 20px;
+        }
+
+        /* ==========================================================================
+           QUESTION CARDS
+           ========================================================================== */
+        .question-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 12px 15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 2px solid transparent;
+            height: fit-content;
+        }
+
+        .question-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .question-card.correct {
+            border-color: var(--success-color);
+            background-color: #F0FFF4;
+        }
+
+        .question-card.wrong {
+            border-color: var(--error-color);
+            background-color: #FFF5F5;
+        }
+
+        .speaker-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            width: 40px; 
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .speaker-btn:hover { background: #357ABD; transform: scale(1.05); }
+        .speaker-btn:active { transform: scale(0.95); }
+        .speaker-btn svg { fill: white; width: 20px; height: 20px; }
+
+        .sentence {
+            font-size: 1.5rem; 
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            line-height: 1.4;
+            width: 100%;
+        }
+
+        .custom-select-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        select {
+            appearance: none;
+            -webkit-appearance: none;
+            background-color: #F1F3F5;
+            border: 2px solid #DEE2E6;
+            border-radius: 8px;
+            padding: 6px 32px 6px 12px;
+            font-size: 1.4rem; 
+            font-family: inherit;
+            color: var(--text-main);
+            cursor: pointer;
+            outline: none;
+            transition: all 0.2s;
+            min-width: 140px;
+            font-weight: 600;
+        }
+
+        select:hover:not(:disabled) {
+            border-color: var(--primary-color);
+            background-color: #E9ECEF;
+        }
+
+        select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.2);
+        }
+
+        select:disabled {
+            cursor: default;
+            opacity: 1;
+        }
+
+        select.correct {
+            border-color: var(--success-color);
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        select.wrong {
+            border-color: var(--error-color);
+            background-color: var(--error-color);
+            color: white;
+        }
+
+        .custom-select-wrapper::after {
+            content: "▼";
+            font-size: 0.8rem;
+            color: #868E96;
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+        }
+        
+        select.correct + .custom-select-wrapper::after,
+        select.wrong + .custom-select-wrapper::after,
+        select.correct ~ *, select.wrong ~ * {
+            display: none;
+        }
+
+        /* ==========================================================================
+           CONFETTI
+           ========================================================================== */
+        #confetti-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1500;
+        }
+
+        /* ==========================================================================
+           RESPONSIVE DESIGN CHO ĐIỆN THOẠI
+           ========================================================================== */
+        @media (max-width: 1024px) {
+            .lesson-title { display: none; }
+        }
+
+        @media (max-width: 768px) {
+            #questions-container {
+                grid-template-columns: 1fr; 
+            }
+
+            main {
+                padding-top: calc(var(--header-height) + 5px);
+            }
+
+            .sentence { font-size: 1.3rem; } 
+            select { font-size: 1.2rem; min-width: 110px; }
+            .score-board { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="toolbar-group">
+            <button class="icon-btn" onclick="goHome()" title="Home" aria-label="Home">
+                <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+            </button>
+            <div class="lesson-title">Grammar Practice</div>
+        </div>
+
+        <div class="toolbar-group score-board">
+            <span class="score-correct">✔ <span id="score-correct-txt">0</span></span>
+            <span class="score-wrong">✖ <span id="score-wrong-txt">0</span></span>
+            <div class="progress-container" title="Progress">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+            <span id="progress-text">0%</span>
+        </div>
+
+        <div class="toolbar-group">
+            <button class="icon-btn" id="btn-toggle-vn" onclick="toggleVietnamese()" title="Hiện/Ẩn tất cả Dịch tiếng Việt" style="width:auto; padding:0 12px; border-radius:15px; font-weight:bold; font-size:13px; color:#1565c0; border:1px solid #9bbcff; background:#eef5ff;">💡 Hiện tất cả dịch</button>
+            <div class="volume-control">
+                <button class="icon-btn" id="mute-btn" onclick="toggleMute()" title="Toggle Sound" aria-label="Toggle Sound">
+                    <svg id="icon-vol-on" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+                    <svg id="icon-vol-off" style="display:none;" viewBox="0 0 24 24"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+                </button>
+                <input type="range" id="volume-slider" min="0" max="1" step="0.1" value="1" onchange="changeVolume()" title="Volume Slider" aria-label="Volume Slider">
+            </div>
+            
+            <button class="icon-btn" onclick="toggleFullscreen()" title="Fullscreen" aria-label="Fullscreen">
+                <svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+            </button>
+            <button class="icon-btn" onclick="restartGame()" title="Restart" aria-label="Restart">
+                <svg viewBox="0 0 24 24"><path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <div id="questions-container"></div>
+    </main>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <script>
+        const questionsData = [
+            { id: "1a", textBefore: "Kumiko usually", textAfter: "rice for lunch.", vi: "Kumiko thường ăn cơm cho bữa trưa.", options: ["eats", "is eating"], correctAnswer: "eats", audio: "sounds/question01.mp3" },
+            { id: "1b", textBefore: "She", textAfter: "potatoes for lunch today.", vi: "Hôm nay cô ấy đang ăn khoai tây cho bữa trưa.", options: ["eats", "is eating"], correctAnswer: "is eating", audio: "sounds/question02.mp3" },
+            { id: "2a", textBefore: "Jackie", textAfter: "pop music.", vi: "Jackie yêu thích nhạc pop.", options: ["loves", "is loving"], correctAnswer: "loves", audio: "sounds/question03.mp3" },
+            { id: "2b", textBefore: "Unfortunately, she", textAfter: "the words of the songs.", vi: "Thật không may, cô ấy không nhớ lời bài hát.", options: ["doesn't remember", "isn't remembering"], correctAnswer: "doesn't remember", audio: "sounds/question04.mp3" },
+            { id: "3a", textBefore: "What", textAfter: "at the moment?", vi: "Pete đang làm gì vào lúc này thế?", options: ["does Pete do", "is Pete doing"], correctAnswer: "is Pete doing", audio: "sounds/question05.mp3" },
+            { id: "3b", textBefore: "Where", textAfter: "now?", vi: "Bây giờ anh ấy đang đi đâu vậy?", options: ["does he go", "is he going"], correctAnswer: "is he going", audio: "sounds/question06.mp3" },
+            { id: "4a", textBefore: "Our teacher always", textAfter: "difficult questions.", vi: "Giáo viên của chúng tôi luôn hỏi những câu hỏi khó.", options: ["asks", "is asking"], correctAnswer: "asks", audio: "sounds/question07.mp3" },
+            { id: "4b", textBefore: "I never", textAfter: "the answers.", vi: "Tôi không bao giờ biết câu trả lời.", options: ["know", "am knowing"], correctAnswer: "know", audio: "sounds/question08.mp3" },
+            { id: "5a", textBefore: "I know you", textAfter: "tea.", vi: "Tôi biết bạn không thích trà.", options: ["don't like", "aren't liking"], correctAnswer: "don't like", audio: "sounds/question09.mp3" },
+            { id: "5b", textBefore: "Why", textAfter: "it at the moment?", vi: "Tại sao bạn lại đang uống nó vào lúc này?", options: ["do you drink", "are you drinking"], correctAnswer: "are you drinking", audio: "sounds/question010.mp3" }
+        ];
+
+        let scoreCorrect = 0;
+        let scoreWrong = 0;
+        let showVietnamese = false;
+        let answeredQuestions = new Set();
+        let globalVolume = 1.0;
+        let isMuted = false;
+        
+        const sfxWin = new Audio('sounds/win.mp3');
+        let currentQuestionAudio = null;
+
+        function toggleVietnamese() {
+            showVietnamese = !showVietnamese;
+            const btn = document.getElementById('btn-toggle-vn');
+            if (btn) btn.innerText = showVietnamese ? '🙈 Ẩn tất cả dịch' : '💡 Hiện tất cả dịch';
+            document.querySelectorAll('.vn-trans-text').forEach(el => {
+                el.style.display = showVietnamese ? 'block' : 'none';
+            });
+        }
+
+        function toggleItemTrans(id) {
+            const el = document.getElementById(`trans-text-${id}`);
+            if (el) {
+                const isHidden = el.style.display === 'none' || el.style.display === '';
+                el.style.display = isHidden ? 'block' : 'none';
+            }
+        }
+
+        // Hàm đảo vị trí mảng ngẫu nhiên
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Đảo câu hỏi ngay khi tải trang lần đầu
+            shuffleArray(questionsData);
+            renderQuestions();
+            updateScoreboard();
+        });
+
+        function renderQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = ''; 
+
+            questionsData.forEach((q) => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.id = `card-${q.id}`;
+
+                let optionsHtml = `<option value="" disabled selected></option>`;
+                q.options.forEach(opt => {
+                    optionsHtml += `<option value="${opt}">${opt}</option>`;
+                });
+
+                const transDisplay = showVietnamese ? 'block' : 'none';
+
+                card.innerHTML = `
+                    <button class="speaker-btn" onclick="playQuestionAudio('${q.audio}')" aria-label="Play question">
+                        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    </button>
+                    <div style="flex:1;">
+                        <div class="sentence">
+                            <span>${q.textBefore}</span>
+                            <div class="custom-select-wrapper">
+                                <select id="select-${q.id}" onchange="checkAnswer('${q.id}', this.value)" aria-label="Choose answer">
+                                    ${optionsHtml}
+                                </select>
+                            </div>
+                            <span>${q.textAfter}</span>
+                        </div>
+                        <div style="margin-top: 5px;">
+                            <span onclick="toggleItemTrans('${q.id}')" style="cursor: pointer; font-size: 0.82rem; font-weight: 700; color: #1565c0; background: #e3f2fd; border: 1px solid #bbdefb; padding: 2px 8px; border-radius: 12px; display: inline-flex; align-items: center; gap: 4px; user-select: none;">💡 Xem dịch</span>
+                            <div id="trans-text-${q.id}" class="vn-trans-text" style="display: ${transDisplay}; font-size: 0.95rem; color: #1565c0; font-style: italic; margin-top: 4px; font-weight: normal;">👉 ${q.vi}</div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function checkAnswer(questionId, selectedValue) {
+            if (!selectedValue) return;
+
+            const question = questionsData.find(q => q.id === questionId);
+            const selectElement = document.getElementById(`select-${questionId}`);
+            const cardElement = document.getElementById(`card-${questionId}`);
+            
+            // Phát âm thanh của câu hỏi bằng file MP3 tương ứng
+            playQuestionAudio(question.audio);
+
+            selectElement.classList.remove('correct', 'wrong');
+            cardElement.classList.remove('correct', 'wrong');
+
+            if (selectedValue === question.correctAnswer) {
+                if(!answeredQuestions.has(questionId)) {
+                    scoreCorrect++;
+                    answeredQuestions.add(questionId);
+                }
+                
+                selectElement.classList.add('correct');
+                cardElement.classList.add('correct');
+                selectElement.disabled = true; 
+
+                updateScoreboard();
+
+                // Rút ngắn thời gian chờ vì không còn màn hình feedback
+                if (answeredQuestions.size === questionsData.length) {
+                    setTimeout(triggerWin, 1000);
+                } else {
+                    setTimeout(() => scrollToNext(questionId), 1000);
+                }
+
+            } else {
+                scoreWrong++;
+                selectElement.classList.add('wrong');
+                cardElement.classList.add('wrong');
+                
+                updateScoreboard();
+                
+                // Rút ngắn thời gian làm lại
+                setTimeout(() => {
+                    selectElement.value = "";
+                    selectElement.classList.remove('wrong');
+                    cardElement.classList.remove('wrong');
+                }, 1000);
+            }
+        }
+
+        function scrollToNext(currentId) {
+            const currentIndex = questionsData.findIndex(q => q.id === currentId);
+            for (let i = currentIndex + 1; i < questionsData.length; i++) {
+                if (!answeredQuestions.has(questionsData[i].id)) {
+                    const nextCard = document.getElementById(`card-${questionsData[i].id}`);
+                    nextCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    break;
+                }
+            }
+        }
+
+        function updateScoreboard() {
+            document.getElementById('score-correct-txt').innerText = scoreCorrect;
+            document.getElementById('score-wrong-txt').innerText = scoreWrong;
+            const progressPercent = Math.round((answeredQuestions.size / questionsData.length) * 100);
+            document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+            document.getElementById('progress-text').innerText = `${progressPercent}%`;
+        }
+
+        function triggerWin() {
+            playSound(sfxWin);
+            startConfetti();
+        }
+
+        function playSound(audioEl) {
+            if (isMuted) return;
+            audioEl.volume = globalVolume;
+            audioEl.currentTime = 0;
+            audioEl.play().catch(e => console.warn("Audio play prevented", e));
+        }
+
+        function playQuestionAudio(src) {
+            if (isMuted) return;
+            if (currentQuestionAudio) {
+                currentQuestionAudio.pause();
+            }
+            currentQuestionAudio = new Audio(src);
+            currentQuestionAudio.volume = globalVolume;
+            currentQuestionAudio.play().catch(e => console.warn("Question audio play prevented", e));
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            const iconOn = document.getElementById('icon-vol-on');
+            const iconOff = document.getElementById('icon-vol-off');
+            const slider = document.getElementById('volume-slider');
+
+            if (isMuted) {
+                iconOn.style.display = 'none';
+                iconOff.style.display = 'block';
+                slider.value = 0;
+                if(currentQuestionAudio) currentQuestionAudio.pause();
+            } else {
+                iconOn.style.display = 'block';
+                iconOff.style.display = 'none';
+                slider.value = globalVolume;
+            }
+        }
+
+        function changeVolume() {
+            const slider = document.getElementById('volume-slider');
+            const val = parseFloat(slider.value);
+            
+            if (val === 0) {
+                if(!isMuted) toggleMute();
+            } else {
+                if(isMuted) toggleMute();
+                globalVolume = val;
+            }
+        }
+
+        function restartGame() {
+            scoreCorrect = 0;
+            scoreWrong = 0;
+            answeredQuestions.clear();
+            stopConfetti();
+            if (currentQuestionAudio) currentQuestionAudio.pause();
+            
+            // Đảo câu hỏi ngẫu nhiên khi người dùng bấm nút Restart
+            shuffleArray(questionsData);
+            renderQuestions();
+            
+            updateScoreboard();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Cập nhật liên kết nút Home
+        function goHome() { 
+            window.location.href = '../PRESENT CONTINUOUS TENSE.html'; 
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    console.log(`Error: ${err.message} (${err.name})`);
+                });
+            } else { document.exitFullscreen(); }
+        }
+
+        let confettiActive = false;
+        let confettiParticles = [];
+        const colors = ['#4A90E2', '#2ECC71', '#E74C3C', '#F1C40F', '#9B59B6', '#E67E22'];
+
+        function startConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            confettiActive = true;
+            confettiParticles = [];
+
+            for (let i = 0; i < 150; i++) {
+                confettiParticles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    w: Math.random() * 10 + 5,
+                    h: Math.random() * 10 + 5,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    vy: Math.random() * 3 + 2,
+                    vx: Math.random() * 2 - 1,
+                    rot: Math.random() * 360,
+                    rotSpeed: Math.random() * 10 - 5
+                });
+            }
+
+            function animate() {
+                if (!confettiActive) return;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                confettiParticles.forEach(p => {
+                    p.y += p.vy;
+                    p.x += p.vx;
+                    p.rot += p.rotSpeed;
+                    if (p.y > canvas.height) { p.y = -10; p.x = Math.random() * canvas.width; }
+                    ctx.save();
+                    ctx.translate(p.x + p.w / 2, p.y + p.h / 2);
+                    ctx.rotate((p.rot * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        function stopConfetti() {
+            confettiActive = false;
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        window.addEventListener('resize', () => {
+            if (confettiActive) {
+                const canvas = document.getElementById('confetti-canvas');
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+        });
+    </script>
+</body>
+</html>

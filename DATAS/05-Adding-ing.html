@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Present Continuous: Adding "-ing" (Pro Version)</title>
+    <!-- Import Font Poppins cho giao diện hiện đại -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* GLOBAL STYLES & RESET */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+        body, html { 
+            height: 100%; width: 100%; overflow: hidden; 
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4ebf5 100%); 
+            color: #2d3436; display: flex; flex-direction: column; 
+        }
+
+        /* HEADER */
+        header { 
+            height: 8vh; background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px);
+            display: flex; justify-content: space-between; align-items: center; padding: 0 3vw; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03); z-index: 10; 
+        }
+        .header-title { display: flex; flex-direction: column; }
+        .header-title h1 { font-size: 2.2vh; color: #192a56; font-weight: 700; margin: 0; letter-spacing: 0.5px; }
+        .header-title h2 { font-size: 1.4vh; color: #7f8fa6; font-weight: 500; }
+        .home-btn { 
+            text-decoration: none; background: #f5f6fa; color: #2f3640; padding: 0.8vh 1.5vw; 
+            border-radius: 30px; font-size: 1.8vh; font-weight: 600; transition: all 0.3s ease; 
+            display: flex; align-items: center; gap: 0.5vw; border: 1px solid #dcdde1;
+        }
+        .home-btn:hover { background: #192a56; color: #fff; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(25, 42, 86, 0.2); }
+
+        /* SCREEN CONTAINER */
+        #app { flex: 1; display: flex; flex-direction: column; position: relative; height: 92vh; padding: 2vh 0; }
+        .screen { display: none; flex-direction: column; width: 100%; height: 100%; max-width: 1300px; margin: 0 auto; padding: 0 2vw; animation: fadeIn 0.4s ease-out; }
+        .screen.active { display: flex; }
+
+        /* MÀN HÌNH BẮT ĐẦU */
+        .intro-container { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; text-align: center; }
+        .intro-icon { font-size: 10vh; margin-bottom: 2vh; animation: float 3s ease-in-out infinite; }
+        .intro-title { font-size: 4.5vh; color: #192a56; margin-bottom: 3vh; font-weight: 700; }
+        .btn-large { 
+            background: linear-gradient(135deg, #0984e3 0%, #74b9ff 100%); color: #fff; border: none; 
+            padding: 1.8vh 5vw; font-size: 35px; border-radius: 50px; cursor: pointer; 
+            box-shadow: 0 10px 25px rgba(9, 132, 227, 0.3); transition: all 0.3s ease; font-weight: 600; 
+            letter-spacing: 1px;
+        }
+        .btn-large:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 15px 30px rgba(9, 132, 227, 0.4); }
+
+        /* MÀN HÌNH BÀI TẬP */
+        .quiz-hint-bar { 
+            background: #fff; border-left: 5px solid #fbc531; padding: 1.5vh 2vw; border-radius: 12px; 
+            display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5vh; 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.02); gap: 1vw; font-weight: 500;
+        }
+        .quiz-hint-bar strong { font-size: 20px; color: #e1b12c; display: flex; align-items: center; white-space: nowrap;}
+        .quiz-hint-bar span { font-size: 20px; color: #718093; text-align: center;}
+        
+        .dashboard { 
+            display: flex; justify-content: space-between; align-items: center; background: #fff; 
+            padding: 1.5vh 2vw; border-radius: 15px; margin-bottom: 1.5vh; box-shadow: 0 5px 20px rgba(0,0,0,0.03); 
+        }
+        .progress-container { flex: 1; margin: 0 3vw; background: #f1f2f6; border-radius: 20px; height: 1.2vh; overflow: hidden; }
+        .progress-bar { height: 100%; background: linear-gradient(90deg, #00b894, #55efc4); width: 0%; transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1); border-radius: 20px; }
+        .stats { display: flex; gap: 2vw; font-size: 1.8vh; font-weight: 600; color: #2f3640; }
+        .stat-correct { color: #00b894; } .stat-wrong { color: #d63031; } .stat-acc { color: #0984e3; }
+
+        .question-area { 
+            flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; 
+            background: #fff; border-radius: 24px; box-shadow: 0 10px 40px rgba(0,0,0,0.04); padding: 3vh; position: relative; 
+        }
+        .q-number { position: absolute; top: 2.5vh; left: 2.5vw; font-size: 2vh; color: #a4b0be; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+        
+        .word-container { 
+            display: flex; align-items: center; gap: 1.5vw; cursor: pointer; padding: 1.5vh 3vw; 
+            border-radius: 20px; transition: all 0.2s ease; background: #f8f9fa; border: 1px solid transparent;
+        }
+        .word-container:hover { background: #fff; border: 1px solid #74b9ff; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(116, 185, 255, 0.15); }
+        .word-display { font-size: 45px; font-weight: 700; color: #2d3436; }
+        .word-audio-icon { font-size: 3.5vh; color: #0984e3; background: #e3f2fd; width: 6vh; height: 6vh; display: flex; align-items: center; justify-content: center; border-radius: 50%; }
+
+        .arrow-down { font-size: 3.5vh; color: #dfe4ea; margin: 1vh 0; animation: bounceY 2s infinite; }
+        .input-group { display: flex; flex-direction: column; align-items: center; gap: 1.5vh; width: 100%; }
+        .input-group label { font-size: 1.8vh; color: #7f8fa6; font-weight: 500; }
+        .answer-input { 
+            font-size: 35px; padding: 1vh 1vw; border: 2px solid #dfe6e9; border-radius: 16px; 
+            text-align: center; width: 45%; min-width: 280px; transition: all 0.3s; outline: none; 
+            color: #2d3436; font-weight: 600; background: #fafbfc;
+        }
+        .answer-input:focus { border-color: #0984e3; background: #fff; box-shadow: 0 0 0 4px rgba(9, 132, 227, 0.1); }
+
+        .check-btn { 
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%); color: white; border: none; 
+            padding: 1.5vh 4vw; font-size: 2.2vh; border-radius: 16px; cursor: pointer; font-weight: 600; 
+            transition: all 0.3s; box-shadow: 0 8px 20px rgba(0, 184, 148, 0.25); letter-spacing: 0.5px;
+        }
+        .check-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(0, 184, 148, 0.4); }
+        .check-btn:disabled { background: #b2bec3; cursor: not-allowed; box-shadow: none; transform: none; }
+
+        /* FEEDBACK AREA */
+        .feedback-box { 
+            margin-top: 2.5vh; padding: 2vh 3vw; border-radius: 16px; width: 85%; text-align: center; 
+            opacity: 0; transform: translateY(10px); transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); display: none; 
+        }
+        .feedback-box.show { opacity: 1; transform: translateY(0); display: block; }
+        .feedback-box.correct { background: #e8f8f5; border: 1px solid #00b894; color: #00b894; }
+        .feedback-box.wrong { background: #ffefea; border: 1px solid #ff7675; color: #d63031; }
+        .feedback-title { font-size: 2.5vh; font-weight: 700; margin-bottom: 0.5vh; display: flex; justify-content: center; align-items: center; gap: 0.5vw; }
+        .feedback-answer { font-size: 3.5vh; font-weight: 700; margin-bottom: 1vh; letter-spacing: 1px; }
+        .feedback-exp { font-size: 1.8vh; background: rgba(255,255,255,0.8); padding: 1vh 1.5vw; border-radius: 8px; display: inline-block; font-weight: 500; color: #2d3436; }
+
+        /* CONTROLS */
+        .controls { display: flex; justify-content: space-between; padding: 2vh 0; height: 9vh; }
+        .nav-btn { 
+            background: #fff; color: #636e72; border: 1px solid #dfe6e9; padding: 1.2vh 2.5vw; font-size: 1.8vh; 
+            border-radius: 12px; cursor: pointer; font-weight: 600; transition: all 0.2s; display: flex; align-items: center; gap: 0.5vw; box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+        }
+        .nav-btn:hover { background: #f1f2f6; color: #2d3436; }
+        .nav-btn:disabled { opacity: 0; pointer-events: none; }
+        .nav-next { background: linear-gradient(135deg, #0984e3 0%, #74b9ff 100%); color: white; border: none; box-shadow: 0 8px 20px rgba(9, 132, 227, 0.25); }
+        .nav-next:hover { background: linear-gradient(135deg, #0984e3 0%, #0984e3 100%); color: white; transform: translateY(-2px); box-shadow: 0 10px 25px rgba(9, 132, 227, 0.35); }
+
+        /* KẾT QUẢ (RESULTS) */
+        .results-container { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #fff; border-radius: 24px; box-shadow: 0 10px 40px rgba(0,0,0,0.04); text-align: center; padding: 4vh; }
+        .results-title { font-size: 5vh; color: #fdcb6e; margin-bottom: 3vh; font-weight: 700; animation: bounce 1s; }
+        .score-board { display: flex; gap: 3vw; margin-bottom: 4vh; width: 100%; justify-content: center; }
+        .score-item { background: #f8f9fa; padding: 2.5vh 3vw; border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); flex: 1; max-width: 200px; }
+        .score-item h4 { font-size: 1.8vh; color: #7f8fa6; margin-bottom: 1vh; font-weight: 600; text-transform: uppercase; }
+        .score-item span { font-size: 4.5vh; font-weight: 700; }
+        .grade-box { font-size: 4vh; font-weight: 700; padding: 1.5vh 4vw; border-radius: 20px; margin-bottom: 4vh; color: #fff; box-shadow: 0 10px 25px rgba(0,0,0,0.1); letter-spacing: 1px; }
+
+        /* MODAL DICTIONARY */
+        .dict-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(10, 20, 35, 0.6); z-index: 50; display: none; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
+        .dict-overlay.show { display: flex; animation: fadeIn 0.2s ease-out; }
+        .dict-modal { background: #fff; padding: 4vh 5vw; border-radius: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.2); text-align: center; max-width: 90%; min-width: 350px; position: relative; transform: scale(0.9); animation: popIn 0.3s forwards cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .dict-word { font-size: 5.5vh; font-weight: 700; color: #192a56; margin-bottom: 1vh; display: flex; justify-content: center; align-items: center; gap: 1.5vw; }
+        .dict-word .audio-btn { font-size: 4vh; cursor: pointer; background: #f1f2f6; border-radius: 50%; width: 7vh; height: 7vh; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+        .dict-word .audio-btn:hover { background: #0984e3; color: white; transform: scale(1.1); }
+        .dict-phonetic { font-size: 2.5vh; color: #e1b12c; font-family: 'Courier New', Courier, monospace; margin-bottom: 2.5vh; font-weight: 600; letter-spacing: 1px; }
+        .dict-meaning { font-size: 3vh; color: #2d3436; font-weight: 600; border-top: 2px dashed #f1f2f6; padding-top: 2.5vh; margin-bottom: 3vh; }
+        .dict-close-btn { background: #ff7675; color: white; border: none; padding: 1.5vh 3vw; font-size: 2vh; border-radius: 12px; cursor: pointer; font-weight: 600; transition: all 0.2s; box-shadow: 0 5px 15px rgba(255, 118, 117, 0.3); width: 100%; }
+        .dict-close-btn:hover { background: #d63031; transform: translateY(-2px); }
+
+        /* ANIMATIONS */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes popIn { to { transform: scale(1); } }
+        @keyframes bounceY { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(8px); } }
+        @keyframes bounce { 0%, 20%, 50%, 80%, 100% { transform: translateY(0); } 40% { transform: translateY(-20px); } 60% { transform: translateY(-10px); } }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-title">
+            <h1>Present Continuous</h1>
+            <h2>V-ing Rules & Practice • Pro Edition</h2>
+        </div>
+        <a href="../PRESENT CONTINUOUS TENSE.html" class="home-btn">🏠 Trang chủ</a>
+    </header>
+
+    <div id="app">
+        <!-- MÀN HÌNH BẮT ĐẦU -->
+        <main id="screen-intro" class="screen active">
+            <div class="intro-container">
+                <div class="intro-icon">🎓</div>
+                <!-- Số lượng câu hỏi tự động hiển thị dựa vào dữ liệu -->
+                <h2 class="intro-title">Sẵn sàng luyện tập <span id="intro-total-q" style="color:#0984e3;">60</span> câu hỏi!</h2>
+                <div class="start-btn-container">
+                    <button class="btn-large" id="btn-start">🚀 Bắt đầu ngay</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- MÀN HÌNH BÀI TẬP -->
+        <main id="screen-quiz" class="screen">
+            <div class="quiz-hint-bar">
+                <strong>💡 Quy tắc vàng:</strong>
+                <span>Thêm -ing</span>
+                <span>Bỏ 'e' + ing</span>
+                <span>x2 phụ âm cuối (C-V-C)</span>
+                <span>'ie' &rarr; 'ying'</span>
+            </div>
+
+            <div class="dashboard">
+                <div class="stats"><span>Tiến độ: <span id="ui-progress-text">1 / 60</span></span></div>
+                <div class="progress-container"><div class="progress-bar" id="ui-progress-bar"></div></div>
+                <div class="stats">
+                    <span class="stat-correct">✅ <span id="ui-correct">0</span></span>
+                    <span class="stat-wrong">❌ <span id="ui-wrong">0</span></span>
+                    <span class="stat-acc">🎯 <span id="ui-acc">0%</span></span>
+                </div>
+            </div>
+
+            <div class="question-area">
+                <div class="q-number" id="ui-qnum">Câu 1</div>
+                
+                <!-- Bấm vào đây để nghe từ và xem từ điển -->
+                <div class="word-container" id="ui-word-container" title="Bấm để tra từ điển & nghe phát âm">
+                    <div class="word-display" id="ui-word">play</div>
+                    <div class="word-audio-icon">🔊</div>
+                </div>
+                
+                <div style="margin: 4px auto 8px auto; text-align: center;">
+                    <button type="button" id="btn-toggle-meaning" onclick="app.toggleWordMeaning()" style="background: #eaf3ff; border: 1px solid #bce0fd; color: #0984e3; padding: 4px 14px; border-radius: 16px; font-size: 1.8vh; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                        💡 Nhấn xem nghĩa
+                    </button>
+                    <div id="ui-word-vi" style="display: none; font-size: 2vh; font-weight: 700; color: #0984e3; background: #fff9db; border: 1px solid #ffe066; border-radius: 12px; padding: 4px 16px; margin-top: 6px;">🇻🇳 Nghĩa: chơi</div>
+                </div>
+                
+                <div class="arrow-down">&darr;</div>
+                <div class="input-group">
+                    <label>Gõ dạng V-ing chính xác vào ô dưới đây</label>
+                    <input type="text" id="ui-input" class="answer-input" autocomplete="off" spellcheck="false" placeholder="Ví dụ: playing...">
+                    <button id="ui-check-btn" class="check-btn">Kiểm tra đáp án</button>
+                </div>
+
+                <div id="ui-feedback" class="feedback-box">
+                    <div class="feedback-title" id="ui-fb-title"></div>
+                    <div class="feedback-answer" id="ui-fb-answer"></div>
+                    <div class="feedback-exp" id="ui-fb-exp"></div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button id="ui-prev-btn" class="nav-btn">&larr; Câu trước</button>
+                <button id="ui-restart-btn" class="nav-btn">🔄 Làm lại</button>
+                <button id="ui-next-btn" class="nav-btn nav-next">Câu tiếp theo &rarr;</button>
+            </div>
+        </main>
+
+        <!-- MÀN HÌNH KẾT QUẢ -->
+        <main id="screen-result" class="screen">
+            <div class="results-container">
+                <h1 class="results-title">Hoàn thành xuất sắc! 🎉</h1>
+                <div class="score-board">
+                    <div class="score-item"><h4>✅ Câu Đúng</h4><span class="stat-correct" id="res-correct">60</span></div>
+                    <div class="score-item"><h4>❌ Câu Sai</h4><span class="stat-wrong" id="res-wrong">0</span></div>
+                    <div class="score-item"><h4>🎯 Chính xác</h4><span class="stat-acc" id="res-acc">100%</span></div>
+                </div>
+                <div id="res-grade" class="grade-box" style="background: #00b894;">Tuyệt đỉnh</div>
+                <button class="btn-large" id="btn-restart-final">Làm lại bài 🔄</button>
+            </div>
+        </main>
+
+        <!-- DICTIONARY MODAL -->
+        <div id="ui-dict-overlay" class="dict-overlay">
+            <div class="dict-modal">
+                <div class="dict-word" id="dict-word">
+                    play <div class="audio-btn" id="dict-audio-btn">🔊</div>
+                </div>
+                <div class="dict-phonetic" id="dict-phonetic">/pleɪ/</div>
+                <div class="dict-meaning" id="dict-meaning">chơi</div>
+                <button class="dict-close-btn" id="dict-close-btn">Đóng từ điển</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DỮ LIỆU ĐÃ MỞ RỘNG (60 TỪ VỰNG BAO GỒM PHIÊN ÂM & NGHĨA)
+        const verbData = [
+            // 30 từ gốc (đã tối ưu dữ liệu)
+            { v: "play", c: "playing", phonetic: "/pleɪ/", vi: "chơi", exp: "Đa số động từ chỉ cần thêm '-ing'. (play &rarr; playing)" },
+            { v: "read", c: "reading", phonetic: "/riːd/", vi: "đọc", exp: "Đa số động từ chỉ cần thêm '-ing'. (read &rarr; reading)" },
+            { v: "jump", c: "jumping", phonetic: "/dʒʌmp/", vi: "nhảy", exp: "Đa số động từ chỉ cần thêm '-ing'. (jump &rarr; jumping)" },
+            { v: "cook", c: "cooking", phonetic: "/kʊk/", vi: "nấu ăn", exp: "Đa số động từ chỉ cần thêm '-ing'. (cook &rarr; cooking)" },
+            { v: "open", c: "opening", phonetic: "/ˈoʊ.pən/", vi: "mở", exp: "Đa số động từ chỉ cần thêm '-ing'. (open &rarr; opening)" },
+            { v: "listen", c: "listening", phonetic: "/ˈlɪs.ən/", vi: "nghe", exp: "Đa số động từ chỉ cần thêm '-ing'. (listen &rarr; listening)" },
+            { v: "help", c: "helping", phonetic: "/help/", vi: "giúp đỡ", exp: "Đa số động từ chỉ cần thêm '-ing'. (help &rarr; helping)" },
+            { v: "make", c: "making", phonetic: "/meɪk/", vi: "làm, tạo ra", exp: "Tận cùng là 'e' &rarr; Bỏ 'e', thêm '-ing'. (make &rarr; making)" },
+            { v: "write", c: "writing", phonetic: "/raɪt/", vi: "viết", exp: "Tận cùng là 'e' &rarr; Bỏ 'e', thêm '-ing'. (write &rarr; writing)" },
+            { v: "dance", c: "dancing", phonetic: "/dæns/", vi: "nhảy múa", exp: "Tận cùng là 'e' &rarr; Bỏ 'e', thêm '-ing'. (dance &rarr; dancing)" },
+            { v: "come", c: "coming", phonetic: "/kʌm/", vi: "đến", exp: "Tận cùng là 'e' &rarr; Bỏ 'e', thêm '-ing'. (come &rarr; coming)" },
+            { v: "drive", c: "driving", phonetic: "/draɪv/", vi: "lái xe", exp: "Tận cùng là 'e' &rarr; Bỏ 'e', thêm '-ing'. (drive &rarr; driving)" },
+            { v: "take", c: "taking", phonetic: "/teɪk/", vi: "lấy, cầm", exp: "Tận cùng là 'e' &rarr; Bỏ 'e', thêm '-ing'. (take &rarr; taking)" },
+            { v: "use", c: "using", phonetic: "/juːz/", vi: "sử dụng", exp: "Tận cùng là 'e' &rarr; Bỏ 'e', thêm '-ing'. (use &rarr; using)" },
+            { v: "smile", c: "smiling", phonetic: "/smaɪl/", vi: "mỉm cười", exp: "Tận cùng là 'e' &rarr; Bỏ 'e', thêm '-ing'. (smile &rarr; smiling)" },
+            { v: "move", c: "moving", phonetic: "/muːv/", vi: "di chuyển", exp: "Tận cùng là 'e' &rarr; Bỏ 'e', thêm '-ing'. (move &rarr; moving)" },
+            { v: "ride", c: "riding", phonetic: "/raɪd/", vi: "cưỡi, đạp (xe)", exp: "Tận cùng là 'e' &rarr; Bỏ 'e', thêm '-ing'. (ride &rarr; riding)" },
+            { v: "run", c: "running", phonetic: "/rʌn/", vi: "chạy", exp: "Động từ ngắn kết thúc bằng C-V-C &rarr; Nhân đôi phụ âm cuối. (run &rarr; running)" },
+            { v: "swim", c: "swimming", phonetic: "/swɪm/", vi: "bơi", exp: "Động từ ngắn kết thúc bằng C-V-C &rarr; Nhân đôi phụ âm cuối. (swim &rarr; swimming)" },
+            { v: "sit", c: "sitting", phonetic: "/sɪt/", vi: "ngồi", exp: "Động từ ngắn kết thúc bằng C-V-C &rarr; Nhân đôi phụ âm cuối. (sit &rarr; sitting)" },
+            { v: "stop", c: "stopping", phonetic: "/stɒp/", vi: "dừng lại", exp: "Động từ ngắn kết thúc bằng C-V-C &rarr; Nhân đôi phụ âm cuối. (stop &rarr; stopping)" },
+            { v: "get", c: "getting", phonetic: "/ɡet/", vi: "nhận, lấy", exp: "Động từ ngắn kết thúc bằng C-V-C &rarr; Nhân đôi phụ âm cuối. (get &rarr; getting)" },
+            { v: "put", c: "putting", phonetic: "/pʊt/", vi: "đặt, để", exp: "Động từ ngắn kết thúc bằng C-V-C &rarr; Nhân đôi phụ âm cuối. (put &rarr; putting)" },
+            { v: "cut", c: "cutting", phonetic: "/kʌt/", vi: "cắt", exp: "Động từ ngắn kết thúc bằng C-V-C &rarr; Nhân đôi phụ âm cuối. (cut &rarr; cutting)" },
+            { v: "begin", c: "beginning", phonetic: "/bɪˈɡɪn/", vi: "bắt đầu", exp: "Trọng âm rơi vào âm tiết cuối (C-V-C) &rarr; Nhân đôi phụ âm cuối. (begin &rarr; beginning)" },
+            { v: "win", c: "winning", phonetic: "/wɪn/", vi: "chiến thắng", exp: "Động từ ngắn kết thúc bằng C-V-C &rarr; Nhân đôi phụ âm cuối. (win &rarr; winning)" },
+            { v: "shop", c: "shopping", phonetic: "/ʃɒp/", vi: "mua sắm", exp: "Động từ ngắn kết thúc bằng C-V-C &rarr; Nhân đôi phụ âm cuối. (shop &rarr; shopping)" },
+            { v: "lie", c: "lying", phonetic: "/laɪ/", vi: "nằm, nói dối", exp: "Tận cùng là 'ie' &rarr; Đổi 'ie' thành 'y' và thêm '-ing'. (lie &rarr; lying)" },
+            { v: "die", c: "dying", phonetic: "/daɪ/", vi: "chết", exp: "Tận cùng là 'ie' &rarr; Đổi 'ie' thành 'y' và thêm '-ing'. (die &rarr; dying)" },
+            { v: "tie", c: "tying", phonetic: "/taɪ/", vi: "buộc, thắt", exp: "Tận cùng là 'ie' &rarr; Đổi 'ie' thành 'y' và thêm '-ing'. (tie &rarr; tying)" },
+            
+            // 30 từ bổ sung mới
+            { v: "eat", c: "eating", phonetic: "/iːt/", vi: "ăn", exp: "Đa số động từ chỉ cần thêm '-ing'. (eat &rarr; eating)" },
+            { v: "sing", c: "singing", phonetic: "/sɪŋ/", vi: "hát", exp: "Đa số động từ chỉ cần thêm '-ing'. (sing &rarr; singing)" },
+            { v: "talk", c: "talking", phonetic: "/tɔːk/", vi: "nói chuyện", exp: "Đa số động từ chỉ cần thêm '-ing'. (talk &rarr; talking)" },
+            { v: "walk", c: "walking", phonetic: "/wɔːk/", vi: "đi bộ", exp: "Đa số động từ chỉ cần thêm '-ing'. (walk &rarr; walking)" },
+            { v: "sleep", c: "sleeping", phonetic: "/sliːp/", vi: "ngủ", exp: "Đa số động từ chỉ cần thêm '-ing'. (sleep &rarr; sleeping)" },
+            { v: "watch", c: "watching", phonetic: "/wɒtʃ/", vi: "xem", exp: "Đa số động từ chỉ cần thêm '-ing'. (watch &rarr; watching)" },
+            { v: "clean", c: "cleaning", phonetic: "/kliːn/", vi: "dọn dẹp", exp: "Đa số động từ chỉ cần thêm '-ing'. (clean &rarr; cleaning)" },
+            { v: "wash", c: "washing", phonetic: "/wɒʃ/", vi: "rửa, giặt", exp: "Đa số động từ chỉ cần thêm '-ing'. (wash &rarr; washing)" },
+            { v: "draw", c: "drawing", phonetic: "/drɔː/", vi: "vẽ", exp: "Tận cùng là 'w' không nhân đôi phụ âm. (draw &rarr; drawing)" },
+            { v: "fly", c: "flying", phonetic: "/flaɪ/", vi: "bay", exp: "Tận cùng là 'y' vẫn giữ nguyên và thêm '-ing'. (fly &rarr; flying)" },
+            { v: "buy", c: "buying", phonetic: "/baɪ/", vi: "mua", exp: "Tận cùng là 'y' vẫn giữ nguyên và thêm '-ing'. (buy &rarr; buying)" },
+            { v: "cry", c: "crying", phonetic: "/kraɪ/", vi: "khóc", exp: "Tận cùng là 'y' vẫn giữ nguyên và thêm '-ing'. (cry &rarr; crying)" },
+            { v: "study", c: "studying", phonetic: "/ˈstʌd.i/", vi: "học tập", exp: "Tận cùng là 'y' vẫn giữ nguyên và thêm '-ing'. (study &rarr; studying)" },
+            { v: "do", c: "doing", phonetic: "/duː/", vi: "làm", exp: "Đa số động từ chỉ cần thêm '-ing'. (do &rarr; doing)" },
+            { v: "go", c: "going", phonetic: "/ɡəʊ/", vi: "đi", exp: "Đa số động từ chỉ cần thêm '-ing'. (go &rarr; going)" },
+            { v: "give", c: "giving", phonetic: "/ɡɪv/", vi: "cho, tặng", exp: "Tận cùng là 'e' &rarr; Bỏ 'e', thêm '-ing'. (give &rarr; giving)" },
+            { v: "love", c: "loving", phonetic: "/lʌv/", vi: "yêu", exp: "Tận cùng là 'e' &rarr; Bỏ 'e', thêm '-ing'. (love &rarr; loving)" },
+            { v: "live", c: "living", phonetic: "/lɪv/", vi: "sống", exp: "Tận cùng là 'e' &rarr; Bỏ 'e', thêm '-ing'. (live &rarr; living)" },
+            { v: "leave", c: "leaving", phonetic: "/liːv/", vi: "rời đi", exp: "Tận cùng là 'e' &rarr; Bỏ 'e', thêm '-ing'. (leave &rarr; leaving)" },
+            { v: "close", c: "closing", phonetic: "/kləʊz/", vi: "đóng", exp: "Tận cùng là 'e' &rarr; Bỏ 'e', thêm '-ing'. (close &rarr; closing)" },
+            { v: "hate", c: "hating", phonetic: "/heɪt/", vi: "ghét", exp: "Tận cùng là 'e' &rarr; Bỏ 'e', thêm '-ing'. (hate &rarr; hating)" },
+            { v: "hope", c: "hoping", phonetic: "/həʊp/", vi: "hy vọng", exp: "Tận cùng là 'e' &rarr; Bỏ 'e', thêm '-ing'. (hope &rarr; hoping)" },
+            { v: "hit", c: "hitting", phonetic: "/hɪt/", vi: "đánh", exp: "Động từ ngắn (C-V-C) &rarr; Nhân đôi phụ âm cuối. (hit &rarr; hitting)" },
+            { v: "plan", c: "planning", phonetic: "/plæn/", vi: "lên kế hoạch", exp: "Động từ ngắn (C-V-C) &rarr; Nhân đôi phụ âm cuối. (plan &rarr; planning)" },
+            { v: "chat", c: "chatting", phonetic: "/tʃæt/", vi: "tán gẫu", exp: "Động từ ngắn (C-V-C) &rarr; Nhân đôi phụ âm cuối. (chat &rarr; chatting)" },
+            { v: "rub", c: "rubbing", phonetic: "/rʌb/", vi: "chà xát", exp: "Động từ ngắn (C-V-C) &rarr; Nhân đôi phụ âm cuối. (rub &rarr; rubbing)" },
+            { v: "prefer", c: "preferring", phonetic: "/prɪˈfɜːr/", vi: "thích hơn", exp: "Trọng âm rơi vào âm tiết 2 (C-V-C) &rarr; Nhân đôi phụ âm cuối. (prefer &rarr; preferring)" },
+            { v: "admit", c: "admitting", phonetic: "/ədˈmɪt/", vi: "thừa nhận", exp: "Trọng âm rơi vào âm tiết 2 (C-V-C) &rarr; Nhân đôi phụ âm cuối. (admit &rarr; admitting)" },
+            { v: "forget", c: "forgetting", phonetic: "/fəˈɡet/", vi: "quên", exp: "Trọng âm rơi vào âm tiết 2 (C-V-C) &rarr; Nhân đôi phụ âm cuối. (forget &rarr; forgetting)" },
+            { v: "untie", c: "untying", phonetic: "/ʌnˈtaɪ/", vi: "cởi, tháo", exp: "Tận cùng là 'ie' &rarr; Đổi 'ie' thành 'y' và thêm '-ing'. (untie &rarr; untying)" }
+        ];
+
+        // TỰ ĐỘNG CẬP NHẬT SỐ CÂU HỎI TRÊN UI
+        document.getElementById('intro-total-q').textContent = verbData.length;
+
+        // HỆ THỐNG ÂM THANH TEXT-TO-SPEECH
+        const tts = {
+            speak: function(text) {
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel(); // Hủy giọng đọc cũ
+                    const utterance = new SpeechSynthesisUtterance(text);
+                    utterance.lang = 'en-US';
+                    utterance.rate = 0.85; 
+                    window.speechSynthesis.speak(utterance);
+                }
+            }
+        };
+
+        const audio = {
+            correct: new Audio('sounds/correct.mp3'),
+            wrong: new Audio('sounds/wrong.mp3'),
+            finish: new Audio('sounds/finish.mp3'),
+            play: function(type) {
+                if(this[type]) {
+                    this[type].currentTime = 0;
+                    this[type].play().catch(() => {});
+                }
+            }
+        };
+
+        const app = {
+            questions: [], currentIndex: 0, score: { correct: 0, wrong: 0 },
+            total: verbData.length, answeredStates: [], 
+            
+            ui: {
+                word: document.getElementById('ui-word'), 
+                wordVi: document.getElementById('ui-word-vi'),
+                btnToggleTrans: document.getElementById('btn-toggle-trans'),
+                input: document.getElementById('ui-input'),
+                checkBtn: document.getElementById('ui-check-btn'), feedback: document.getElementById('ui-feedback'),
+                fbTitle: document.getElementById('ui-fb-title'), fbAnswer: document.getElementById('ui-fb-answer'),
+                fbExp: document.getElementById('ui-fb-exp'), progText: document.getElementById('ui-progress-text'),
+                progBar: document.getElementById('ui-progress-bar'), qNum: document.getElementById('ui-qnum'),
+                correctCount: document.getElementById('ui-correct'), wrongCount: document.getElementById('ui-wrong'),
+                accCount: document.getElementById('ui-acc'), nextBtn: document.getElementById('ui-next-btn'),
+                prevBtn: document.getElementById('ui-prev-btn'),
+                
+                // Modal
+                dictOverlay: document.getElementById('ui-dict-overlay'),
+                dictWord: document.getElementById('dict-word'),
+                dictPhonetic: document.getElementById('dict-phonetic'),
+                dictMeaning: document.getElementById('dict-meaning')
+            },
+
+            toggleWordMeaning: function() {
+                if (this.ui.wordVi) {
+                    const isHidden = this.ui.wordVi.style.display === 'none' || this.ui.wordVi.style.display === '';
+                    this.ui.wordVi.style.display = isHidden ? 'inline-block' : 'none';
+                    const btn = document.getElementById('btn-toggle-meaning');
+                    if (btn) btn.innerHTML = isHidden ? '🙈 Ẩn nghĩa' : '💡 Nhấn xem nghĩa';
+                }
+            },
+
+            shuffle: function(array) {
+                let curr = array.length, rand;
+                while (curr != 0) {
+                    rand = Math.floor(Math.random() * curr);
+                    curr--;
+                    [array[curr], array[rand]] = [array[rand], array[curr]];
+                }
+                return array;
+            },
+
+            showScreen: function(screenId) {
+                document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+                document.getElementById(screenId).classList.add('active');
+            },
+
+            startQuiz: function() {
+                this.questions = this.shuffle([...verbData]);
+                this.currentIndex = 0;
+                this.score = { correct: 0, wrong: 0 };
+                this.answeredStates = new Array(this.total).fill(null);
+                
+                this.updateScoreboard();
+                this.loadQuestion();
+                this.showScreen('screen-quiz');
+            },
+
+            loadQuestion: function() {
+                const q = this.questions[this.currentIndex];
+                const state = this.answeredStates[this.currentIndex];
+
+                this.ui.word.textContent = q.v;
+                if (this.ui.wordVi) {
+                    this.ui.wordVi.textContent = `🇻🇳 Nghĩa: ${q.vi}`;
+                    this.ui.wordVi.style.display = 'none';
+                    const btn = document.getElementById('btn-toggle-meaning');
+                    if (btn) btn.innerHTML = '💡 Nhấn xem nghĩa';
+                }
+                this.ui.qNum.textContent = `Câu ${this.currentIndex + 1} / ${this.total}`;
+                this.ui.progText.textContent = `${this.currentIndex + 1} / ${this.total}`;
+                this.ui.progBar.style.width = `${((this.currentIndex + 1) / this.total) * 100}%`;
+                
+                this.ui.prevBtn.disabled = this.currentIndex === 0;
+                this.ui.feedback.className = 'feedback-box';
+                
+                if (state) {
+                    this.ui.input.value = state.userAnswer;
+                    this.ui.input.disabled = true;
+                    this.ui.checkBtn.style.display = 'none';
+                    this.ui.nextBtn.style.display = 'block';
+                    this.showFeedback(state.isCorrect, q);
+                } else {
+                    this.ui.input.value = '';
+                    this.ui.input.disabled = false;
+                    this.ui.checkBtn.style.display = 'block';
+                    this.ui.checkBtn.disabled = false;
+                    this.ui.nextBtn.style.display = 'none';
+                    setTimeout(() => this.ui.input.focus(), 100);
+                    
+                    // Đọc từ vựng tự động khi sang câu hỏi mới
+                    setTimeout(() => tts.speak(q.v), 300);
+                }
+            },
+
+            checkAnswer: function() {
+                const q = this.questions[this.currentIndex];
+                let userAns = this.ui.input.value.trim().toLowerCase();
+                
+                if(!userAns) return; 
+
+                const isCorrect = (userAns === q.c);
+                this.answeredStates[this.currentIndex] = { userAnswer: userAns, isCorrect: isCorrect };
+
+                if (isCorrect) { this.score.correct++; audio.play('correct'); } 
+                else { this.score.wrong++; audio.play('wrong'); }
+
+                this.updateScoreboard();
+                this.loadQuestion(); 
+                
+                // Đọc dạng V-ing sau khi check
+                setTimeout(() => tts.speak(q.c), 400);
+            },
+
+            showFeedback: function(isCorrect, q) {
+                this.ui.feedback.classList.remove('correct', 'wrong');
+                if (isCorrect) {
+                    this.ui.feedback.classList.add('correct');
+                    this.ui.fbTitle.innerHTML = "✅ Chính xác!";
+                    this.ui.fbAnswer.textContent = q.c;
+                } else {
+                    this.ui.feedback.classList.add('wrong');
+                    this.ui.fbTitle.innerHTML = "❌ Rất tiếc!";
+                    this.ui.fbAnswer.innerHTML = `<span style="font-size:2vh; color:#2d3436;">Đáp án đúng:</span> <br> ${q.c}`;
+                }
+                this.ui.fbExp.innerHTML = q.exp;
+                this.ui.feedback.classList.add('show');
+            },
+
+            updateScoreboard: function() {
+                const totalAnswered = this.score.correct + this.score.wrong;
+                let acc = 0;
+                if (totalAnswered > 0) acc = Math.round((this.score.correct / totalAnswered) * 100);
+                
+                this.ui.correctCount.textContent = this.score.correct;
+                this.ui.wrongCount.textContent = this.score.wrong;
+                this.ui.accCount.textContent = acc + '%';
+            },
+
+            nextQuestion: function() {
+                if (this.currentIndex < this.total - 1) {
+                    this.currentIndex++;
+                    this.loadQuestion();
+                } else this.finishQuiz();
+            },
+
+            prevQuestion: function() {
+                if (this.currentIndex > 0) {
+                    this.currentIndex--;
+                    this.loadQuestion();
+                }
+            },
+
+            finishQuiz: function() {
+                audio.play('finish');
+                const acc = Math.round((this.score.correct / this.total) * 100);
+                
+                document.getElementById('res-correct').textContent = this.score.correct;
+                document.getElementById('res-wrong').textContent = this.score.wrong;
+                document.getElementById('res-acc').textContent = acc + '%';
+
+                const gradeEl = document.getElementById('res-grade');
+                if (acc === 100) { gradeEl.textContent = "Tuyệt đỉnh! 🏆"; gradeEl.style.background = "linear-gradient(135deg, #00b894, #00cec9)"; } 
+                else if (acc >= 90) { gradeEl.textContent = "Rất giỏi! 🌟"; gradeEl.style.background = "linear-gradient(135deg, #0984e3, #74b9ff)"; } 
+                else if (acc >= 80) { gradeEl.textContent = "Tốt lắm! 👍"; gradeEl.style.background = "linear-gradient(135deg, #6c5ce7, #a29bfe)"; } 
+                else if (acc >= 60) { gradeEl.textContent = "Khá ổn, cần cố gắng hơn!"; gradeEl.style.background = "linear-gradient(135deg, #e1b12c, #fbc531)"; } 
+                else { gradeEl.textContent = "Hãy ôn tập lại nhé! 💪"; gradeEl.style.background = "linear-gradient(135deg, #d63031, #ff7675)"; }
+
+                this.showScreen('screen-result');
+            },
+
+            resetQuiz: function() { 
+                this.startQuiz(); 
+            },
+            
+            // Từ điển Popup
+            showDictionaryPopup: function() {
+                const q = this.questions[this.currentIndex];
+                tts.speak(q.v); // Phát âm ngay
+                
+                this.ui.dictWord.innerHTML = `${q.v} <div class="audio-btn" id="dict-audio-btn" onclick="tts.speak('${q.v}')">🔊</div>`;
+                this.ui.dictPhonetic.textContent = q.phonetic;
+                this.ui.dictMeaning.textContent = `Nghĩa: ${q.vi}`;
+                this.ui.dictOverlay.classList.add('show');
+            },
+            
+            closeDictionaryPopup: function() {
+                this.ui.dictOverlay.classList.remove('show');
+                if(!this.ui.input.disabled) this.ui.input.focus();
+            }
+        };
+
+        // GẮN SỰ KIỆN CLICK
+        document.getElementById('btn-start').addEventListener('click', () => app.startQuiz());
+        document.getElementById('ui-check-btn').addEventListener('click', () => app.checkAnswer());
+        document.getElementById('ui-next-btn').addEventListener('click', () => app.nextQuestion());
+        document.getElementById('ui-prev-btn').addEventListener('click', () => app.prevQuestion());
+        document.getElementById('ui-restart-btn').addEventListener('click', () => app.resetQuiz());
+        document.getElementById('btn-restart-final').addEventListener('click', () => app.resetQuiz());
+
+        document.getElementById('ui-word-container').addEventListener('click', () => app.showDictionaryPopup());
+        document.getElementById('dict-close-btn').addEventListener('click', () => app.closeDictionaryPopup());
+        document.getElementById('ui-dict-overlay').addEventListener('click', (e) => {
+            if(e.target.id === 'ui-dict-overlay') app.closeDictionaryPopup();
+        });
+
+        // HỖ TRỢ PHÍM TẮT
+        document.addEventListener('keydown', function(e) {
+            if(document.getElementById('ui-dict-overlay').classList.contains('show')) {
+                if(e.key === 'Escape' || e.key === 'Enter') app.closeDictionaryPopup();
+                return;
+            }
+            
+            if (document.getElementById('screen-quiz').classList.contains('active')) {
+                const state = app.answeredStates[app.currentIndex];
+                if (e.key === 'Enter') {
+                    if (!state) app.checkAnswer();
+                    else app.nextQuestion();
+                } else if (e.key === 'PageDown' || e.key === 'ArrowRight') {
+                    if (state) app.nextQuestion();
+                } else if (e.key === 'PageUp' || e.key === 'ArrowLeft') {
+                    app.prevQuestion();
+                }
+            }
+        });
+
+    </script>
+</body>
+</html>

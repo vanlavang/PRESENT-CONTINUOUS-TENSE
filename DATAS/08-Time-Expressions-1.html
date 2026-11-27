@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>01 Vocabulary 1 - Time Expressions</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    @font-face {
+      font-family: 'UTM Avo';
+      src: url('fonts/UTM Avo.ttf') format('truetype');
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'UTM Avo', Roboto, sans-serif;
+    }
+
+    body {
+      background: #f0e2cd;
+      text-align: center;
+      padding-top: 120px;
+      padding-bottom: 100px;
+      overflow-x: hidden;
+    }
+
+    #penCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 500;
+      pointer-events: none;
+    }
+    #penCanvas.active {
+      pointer-events: auto;
+      cursor: crosshair;
+    }
+
+    header {
+      background-color: #f3dbc1;
+      padding: 10px;
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      border-bottom: 2px solid #d4bfa6;
+      position: fixed;
+      top: 0; 
+      left: 0; 
+      right: 0;
+      z-index: 9999 !important;
+    }
+
+    header button, header a.nav-tab {
+      background-color: #fff;
+      border: 2px solid #d4bfa6;
+      padding: 8px 24px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: normal;
+      color: #8b5e3c;
+      transition: 0.3s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    header button.active-nav {
+      font-weight: bold;
+      background-color: #e6ccb2;
+      border-color: #8b5e3c;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+    }    
+
+    #topInfoBar {
+      background-color: #fff9f0;
+      padding: 10px;
+      font-size: 20px;
+      font-weight: bold;
+      color: #8b5e3c;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 20px;
+      border-bottom: 2px solid #d4bfa6;
+      position: fixed;
+      top: 55px; 
+      left: 0; 
+      right: 0;
+      z-index: 998;
+    }
+
+    .tool-btn {
+      padding: 5px 12px;
+      border-radius: 10px;
+      border: 1px solid #8b5e3c;
+      background: #fff;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+      color: #8b5e3c;
+    }
+    .tool-btn.active { 
+      background: #d35400;
+      color: #fff; 
+      border-color: #a04000;
+      box-shadow: 0 0 10px rgba(211, 84, 0, 0.5);
+      transform: scale(1.05);
+    }
+
+    .content {
+      max-width: 90%; 
+      margin: 20px auto;
+      background: #fff;
+      padding: 60px 40px;
+      border-radius: 20px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+      position: relative;
+      z-index: 10;
+    }
+
+    #questionText {
+      font-size: 80px;
+      color: #d35400;
+      margin-bottom: 40px;
+      cursor: pointer;
+      display: inline-block;
+    }
+
+    #choicesContainer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .choice {
+      background-color: #f3dbc1;
+      padding: 25px 50px;
+      border-radius: 40px;
+      font-size: 36px;
+      color: #8b5e3c;
+      cursor: pointer;
+      border: 4px solid transparent;
+      transition: 0.3s;
+    }
+
+    .choice.correct-flash { background-color: #27ae60 !important; color: white !important; }
+    .choice.wrong-flash { background-color: #e74c3c !important; color: white !important; animation: shake 0.4s; }
+    .choice.disabled { pointer-events: none; opacity: 0.5; }
+    
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-10px); }
+      75% { transform: translateX(10px); }
+    }
+
+    #bottomNotice {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      padding: 25px;
+      color: white;
+      font-size: 32px;
+      font-weight: bold;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1001;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="penCanvas"></canvas>
+  
+  <header>
+    <a href="../PRESENT CONTINUOUS TENSE.html" class="nav-tab">🏠 Home</a>
+    <button class="nav-tab active-nav" onclick="changeCategory('present', this)">Hiện tại</button>
+    <button class="nav-tab" onclick="changeCategory('past', this)">Quá khứ</button>
+    <button class="nav-tab" onclick="changeCategory('continuous', this)">Tiếp diễn</button>
+  </header>
+
+  <div id="topInfoBar">
+    <span id="correctCount" style="color:#27ae60; font-weight:800;">✔ Đúng: 0</span>
+    <span id="wrongCount" style="color:#e74c3c; font-weight:800;">✖ Sai: 0</span>
+    <span id="timer">Time: 0s</span>
+    <button class="tool-btn" onclick="replayGame()" title="Chơi lại và xáo trộn từ vựng" style="background:#27ae60; color:white; font-weight:800;">🔄 Replay</button>
+    <button id="musicBtn" class="tool-btn" onclick="toggleMusic()">Music: OFF</button>
+    <button id="penBtn" class="tool-btn" onclick="togglePen()">Pen: OFF</button>
+    <button class="tool-btn" onclick="clearCanvas()">Clear Pen</button>
+  </div>
+
+  <main class="content">
+    <div id="questionText">Loading...</div>
+    <div id="choicesContainer"></div>
+  </main>
+
+  <div id="bottomNotice"></div>
+  <audio id="bgMusic" loop><source src="sounds/background_music.mp3" type="audio/mpeg"></audio>
+
+  <script>
+    // Phân loại từ vựng theo 3 mảng riêng biệt
+    const dataPresent = [
+      { name: "always", vi: "luôn luôn" },
+      { name: "usually", vi: "thường" },
+      { name: "often", vi: "thường xuyên" },
+      { name: "frequently", vi: "thường xuyên" },
+      { name: "sometimes", vi: "thỉnh thoảng" },
+      { name: "occasionally", vi: "thỉnh thoảng" },
+      { name: "seldom", vi: "ít khi" },
+      { name: "rarely", vi: "hiếm khi" },
+      { name: "hardly ever", vi: "hầu như không bao giờ" },
+      { name: "never", vi: "không bao giờ" },
+      { name: "every day", vi: "mỗi ngày" },
+      { name: "every morning", vi: "mỗi sáng" },
+      { name: "every afternoon", vi: "mỗi chiều" },
+      { name: "every evening", vi: "mỗi tối" },
+      { name: "every night", vi: "mỗi đêm" },
+      { name: "every week", vi: "mỗi tuần" },
+      { name: "every month", vi: "mỗi tháng" },
+      { name: "every year", vi: "mỗi năm" },
+      { name: "on Mondays", vi: "vào thứ Hai" },
+      { name: "once a day", vi: "một lần một ngày" },
+      { name: "twice a week", vi: "hai lần một tuần" },
+      { name: "three times a month", vi: "ba lần một tháng" },
+      { name: "on weekends", vi: "vào cuối tuần" }
+    ];
+
+    const dataPast = [
+      { name: "yesterday", vi: "hôm qua" },
+      { name: "yesterday morning", vi: "sáng qua" },
+      { name: "yesterday afternoon", vi: "chiều qua" },
+      { name: "yesterday evening", vi: "tối qua" },
+      { name: "last night", vi: "tối qua" },
+      { name: "last week", vi: "tuần trước" },
+      { name: "last month", vi: "tháng trước" },
+      { name: "last year", vi: "năm ngoái" },
+      { name: "last Monday", vi: "thứ Hai tuần trước" },
+      { name: "last Sunday", vi: "Chủ nhật tuần trước" },
+      { name: "two days ago", vi: "hai ngày trước" },
+      { name: "three weeks ago", vi: "ba tuần trước" },
+      { name: "a week ago", vi: "một tuần trước" },
+      { name: "in 2020", vi: "vào năm 2020" },
+      { name: "in 1999", vi: "vào năm 1999" },
+      { name: "when I was...", vi: "khi tôi còn..." },
+      { name: "then", vi: "lúc đó" },
+      { name: "that day", vi: "ngày hôm đó" },
+      { name: "once upon a time", vi: "ngày xửa ngày xưa" },
+      { name: "just now", vi: "vừa mới, văn phong Anh-Anh" },
+      { name: "the other day", vi: "hôm nọ" },
+      { name: "before", vi: "trước khi" },
+      { name: "after", vi: "sau khi" },
+      { name: "when", vi: "khi" }
+    ];
+
+    const dataContinuous = [
+      { name: "now", vi: "bây giờ" },
+      { name: "right now", vi: "ngay bây giờ" },
+      { name: "at the moment", vi: "lúc này" },
+      { name: "at present", vi: "hiện tại" },
+      { name: "currently", vi: "hiện nay" },
+      { name: "today", vi: "hôm nay - đang diễn ra" },
+      { name: "this week", vi: "tuần này - đang diễn ra" },
+      { name: "this month", vi: "tháng này - đang diễn ra" },
+      { name: "this year", vi: "năm nay - đang diễn ra" },
+      { name: "these days", vi: "dạo này" },
+      { name: "nowadays", vi: "ngày nay" },
+      { name: "Look!", vi: "Nhìn kìa!" },
+      { name: "Listen!", vi: "Nghe kìa!" },
+      { name: "Be careful!", vi: "Cẩn thận!" },
+      { name: "Keep quiet!", vi: "Im lặng!" },
+      { name: "Hurry up!", vi: "Nhanh lên!" },
+      { name: "Still", vi: "vẫn đang..." },
+      { name: "It's 8 o'clock", vi: "Lúc 8 giờ" },
+      { name: "Don't make noise!", vi: "Đừng làm ồn!" }
+    ];
+
+    // Khởi tạo trạng thái ban đầu là tab Hiện tại
+    let currentWords = [...dataPresent];
+    let wordQueue = [...currentWords];
+    let currentWord = null;
+    let correctCount = 0;
+    let wrongCount = 0;
+    let seconds = 0;
+    let canClick = true;
+
+    function changeCategory(category, clickedBtn) {
+      // Đổi màu tab
+      const tabs = document.querySelectorAll('.nav-tab');
+      tabs.forEach(tab => tab.classList.remove('active-nav'));
+      clickedBtn.classList.add('active-nav');
+
+      // Chọn data theo tab tương ứng
+      if (category === 'present') currentWords = [...dataPresent];
+      else if (category === 'past') currentWords = [...dataPast];
+      else if (category === 'continuous') currentWords = [...dataContinuous];
+
+      // Làm mới danh sách và tạo câu hỏi mới
+      wordQueue = [...currentWords];
+      nextQuestion();
+    }
+
+    // --- Pen & Music Logic ---
+    const bgMusic = document.getElementById('bgMusic');
+    const penCanvas = document.getElementById('penCanvas');
+    const ctx = penCanvas.getContext('2d');
+    let isPenActive = false;
+    let isDrawing = false;
+
+    function resizeCanvas() {
+      penCanvas.width = window.innerWidth;
+      penCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function toggleMusic() {
+      const btn = document.getElementById('musicBtn');
+      if (bgMusic.paused) { bgMusic.play(); btn.textContent = "Music: ON"; btn.classList.add('active'); }
+      else { bgMusic.pause(); btn.textContent = "Music: OFF"; btn.classList.remove('active'); }
+    }
+
+    function togglePen() {
+      isPenActive = !isPenActive;
+      const btn = document.getElementById('penBtn');
+      if (isPenActive) { penCanvas.classList.add('active'); btn.textContent = "Pen: ON"; btn.classList.add('active'); }
+      else { penCanvas.classList.remove('active'); btn.textContent = "Pen: OFF"; btn.classList.remove('active'); }
+    }
+
+    function clearCanvas() { ctx.clearRect(0, 0, penCanvas.width, penCanvas.height); }
+
+    function startDrawing(e) { if (!isPenActive) return; isDrawing = true; draw(e); }
+    function stopDrawing() { isDrawing = false; ctx.beginPath(); }
+    function draw(e) {
+      if (!isDrawing || !isPenActive) return;
+      ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.strokeStyle = '#d35400';
+      const x = e.clientX || (e.touches && e.touches[0].clientX);
+      const y = e.clientY || (e.touches && e.touches[0].clientY);
+      ctx.lineTo(x, y); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x, y);
+    }
+
+    penCanvas.addEventListener('mousedown', startDrawing);
+    penCanvas.addEventListener('mousemove', draw);
+    window.addEventListener('mouseup', stopDrawing);
+    penCanvas.addEventListener('touchstart', (e) => { e.preventDefault(); startDrawing(e); }, {passive: false});
+    penCanvas.addEventListener('touchmove', (e) => { e.preventDefault(); draw(e); }, {passive: false});
+    penCanvas.addEventListener('touchend', stopDrawing);
+
+    // --- Game Logic ---
+    setInterval(() => { seconds++; document.getElementById("timer").textContent = `Time: ${seconds}s`; }, 1000);
+
+    function speak(text) {
+      if ('speechSynthesis' in window) {
+        speechSynthesis.cancel();
+        // Lọc bỏ phần giải thích tiếng Việt nếu có để máy đọc tiếng Anh chuẩn
+        const textToRead = text.split(" (")[0]; 
+        const utterance = new SpeechSynthesisUtterance(textToRead);
+        const voices = speechSynthesis.getVoices();
+        let selectedVoice = voices.find(voice => (voice.name.includes("Google") && voice.lang === "en-US") || (voice.lang === "en-US" && voice.name.includes("Female")));
+        if (selectedVoice) utterance.voice = selectedVoice;
+        utterance.rate = 0.9;
+        speechSynthesis.speak(utterance);
+      }
+    }
+
+    function nextQuestion() {
+      document.getElementById("bottomNotice").style.display = "none";
+      canClick = true;
+      
+      // Nếu hết từ trong queue thì reset lại bằng danh sách của tab hiện hành
+      if (wordQueue.length === 0) wordQueue = [...currentWords];
+      
+      wordQueue.sort(() => Math.random() - 0.5);
+      currentWord = wordQueue.shift();
+      document.getElementById("questionText").textContent = currentWord.name;
+      speak(currentWord.name);
+      
+      // Lấy 2 từ sai từ danh sách TỔNG (để có thể rơi vào các thì khác cho khó hơn)
+      const allWords = [...dataPresent, ...dataPast, ...dataContinuous];
+      const others = allWords.filter(w => w.name !== currentWord.name).sort(() => Math.random() - 0.5).slice(0, 2);
+      
+      const choices = [currentWord, ...others].sort(() => Math.random() - 0.5);
+      const container = document.getElementById("choicesContainer");
+      container.innerHTML = "";
+      
+      choices.forEach(choice => {
+        const div = document.createElement("div");
+        div.classList.add("choice");
+        div.textContent = choice.vi;
+        div.onclick = () => checkAnswer(div, choice.name);
+        container.appendChild(div);
+      });
+    }
+
+    function checkAnswer(element, selectedName) {
+      if (!canClick) return;
+      if (selectedName === currentWord.name) {
+        canClick = false;
+        element.classList.add('correct-flash');
+        document.querySelectorAll('.choice').forEach(c => { if(c !== element) c.classList.add('disabled'); });
+        correctCount++;
+        document.getElementById("correctCount").textContent = `✔ Đúng: ${correctCount}`;
+        showNotice("Correct! Excellent Work 🌟", "#27ae60", "sounds/correct01.mp3");
+        setTimeout(nextQuestion, 2000);
+      } else {
+        element.classList.add('wrong-flash');
+        wrongCount++;
+        document.getElementById("wrongCount").textContent = `✖ Sai: ${wrongCount}`;
+        showNotice("Not Correct! Try Again 😢", "#e74c3c", "sounds/wrong01.mp3");
+        setTimeout(() => { element.classList.remove('wrong-flash'); document.getElementById("bottomNotice").style.display = "none"; }, 1200);
+      }
+    }
+
+    function replayGame() {
+      correctCount = 0;
+      wrongCount = 0;
+      seconds = 0;
+      document.getElementById("correctCount").textContent = "✔ Đúng: 0";
+      document.getElementById("wrongCount").textContent = "✖ Sai: 0";
+      document.getElementById("timer").textContent = "Time: 0s";
+      clearCanvas();
+      wordQueue = [...currentWords].sort(() => Math.random() - 0.5);
+      nextQuestion();
+    }
+
+    function showNotice(text, bgColor, soundPath) {
+      const notice = document.getElementById("bottomNotice");
+      notice.textContent = text; notice.style.backgroundColor = bgColor; notice.style.display = "flex";
+      // Bỏ qua lỗi play audio nếu file không tồn tại bằng catch
+      const audio = new Audio(soundPath);
+      audio.play().catch(e => console.log("Audio not found: " + soundPath));
+    }
+
+    document.getElementById("questionText").addEventListener("click", () => speak(currentWord.name));
+    
+    // Đảm bảo voice load xong rồi mới bắt đầu gọi
+    window.speechSynthesis.onvoiceschanged = () => {};
+    nextQuestion();
+  </script>
+</body>
+</html>

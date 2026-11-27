@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Tập Thì Hiện Tại Tiếp Diễn - Interactive Edition</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+
+        :root {
+            --red: #E21B3C;
+            --blue: #1368CE;
+            --yellow: #D89E00;
+            --green: #26890C;
+            --bg-color: #f2f2f2;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Nunito', sans-serif;
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-color);
+            overflow: hidden; 
+        }
+
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        }
+
+        .header {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(5px);
+            z-index: 10;
+        }
+
+        .home-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 5px 15px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 700;
+            color: #1e3c72;
+            background: #FFD700;
+            text-decoration: none;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .tab {
+            padding: 8px 15px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 700;
+            color: white;
+            background: transparent;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            background: #FFD700;
+            color: #1e3c72;
+            border-color: #FFD700;
+            transform: scale(1.05);
+        }
+
+        .status-banner {
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            padding: 5px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .stat-badge {
+            padding: 2px 10px;
+            border-radius: 12px;
+        }
+        .badge-correct { background: var(--green); }
+        .badge-wrong { background: var(--red); }
+
+        .hint-banner {
+            background: rgba(255, 255, 255, 0.95);
+            color: #333;
+            padding: 10px;
+            text-align: center;
+            font-size: 22px;
+            font-weight: 700;
+            border-bottom: 3px solid #FFD700;
+        }
+
+        .formula-part {
+            background: #f0f4f8;
+            padding: 2px 8px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            margin: 0 3px;
+        }
+        .f-sub { color: var(--green); }
+        .f-be { color: var(--blue); }
+        .f-ving { color: var(--red); }
+
+        .main-stage {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            position: relative;
+        }
+
+        .slide {
+            background: white;
+            border-radius: 25px;
+            width: 95%;
+            max-width: 1200px;
+            height: 90%;
+            display: none; 
+            flex-direction: column;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            padding: 20px;
+        }
+
+        .slide.active { display: flex; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .q-text {
+            font-size: 32px;
+            font-weight: 800;
+            color: #333;
+            text-align: center;
+            margin: 20px 0;
+            line-height: 1.4;
+        }
+
+        .underlined {
+            text-decoration: underline;
+            text-decoration-color: var(--red);
+            text-decoration-thickness: 4px;
+            color: var(--red);
+        }
+
+        .input-blank {
+            font-size: 30px;
+            font-weight: 900;
+            color: var(--blue);
+            border: none;
+            border-bottom: 5px solid #ccc;
+            text-align: center;
+            background: #f9f9f9;
+            width: 200px;
+            padding: 5px;
+            pointer-events: none;
+        }
+
+        .input-wrapper.active .input-blank { border-bottom-color: var(--yellow); background: #fff9e6; }
+        .input-wrapper.correct .input-blank { border-bottom-color: var(--green); color: var(--green); }
+        .input-wrapper.wrong .input-blank { border-bottom-color: var(--red); color: var(--red); animation: shake 0.3s; }
+
+        @keyframes shake { 0%, 100% {transform: translateX(0);} 25% {transform: translateX(-10px);} 75% {transform: translateX(10px);} }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            width: 100%;
+        }
+
+        .option {
+            padding: 15px;
+            border-radius: 15px;
+            font-size: 24px;
+            font-weight: 800;
+            color: white;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 6px 0 rgba(0,0,0,0.2);
+            transition: transform 0.1s;
+        }
+        .option:active { transform: translateY(4px); box-shadow: none; }
+        .option:nth-child(1) { background: var(--red); }
+        .option:nth-child(2) { background: var(--blue); }
+        .option:nth-child(3) { background: var(--yellow); }
+        .option:nth-child(4) { background: var(--green); }
+        .option.correct { background: #4CAF50 !important; }
+        .option.wrong { background: #9e9e9e !important; opacity: 0.7; }
+
+        .keyboard-container {
+            position: absolute; bottom: 0; left: 0; width: 100%;
+            background: #1e3c72; padding: 15px;
+            transform: translateY(100%); transition: transform 0.3s;
+            z-index: 100; display: flex; flex-direction: column; gap: 8px;
+        }
+        .keyboard-container.show { transform: translateY(0); }
+        .keyboard-row { display: flex; justify-content: center; gap: 8px; }
+        .key {
+            background: white; padding: 12px; border-radius: 8px;
+            font-size: 20px; font-weight: 800; cursor: pointer; min-width: 45px; text-align: center;
+            box-shadow: 0 4px 0 #ccc;
+        }
+        .key.wide { min-width: 100px; }
+        .key.space { flex-grow: 1; max-width: 400px; }
+        .key.action-del { background: var(--red); color: white; }
+        .key.action-check { background: var(--green); color: white; }
+        
+        .controls { display: flex; justify-content: space-between; margin-top: auto; padding-top: 20px; }
+        .nav-btn { padding: 10px 20px; font-size: 16px; font-weight: 800; border-radius: 15px; cursor: pointer; border: none; }
+        .close-kb-btn { position: absolute; top: -40px; right: 20px; background: #FFD700; width: 40px; height: 40px; border-radius: 50%; font-weight: bold; border: none; }
+
+        .trans-popup-container { max-height: 0; opacity: 0; transition: 0.3s; text-align: center; overflow: hidden; }
+        .trans-popup-container.show { max-height: 100px; opacity: 1; margin-bottom: 10px; }
+        .trans-popup-content { background: #e3f2fd; color: #1368CE; padding: 10px; border-radius: 10px; font-weight: 700; }
+
+        /* ==================== TỪ ĐIỂN OFFLINE CSS ==================== */
+        .dict-offline-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); backdrop-filter: blur(4px);
+            z-index: 9999; display: none; opacity: 0; transition: opacity 0.2s;
+        }
+        .dict-offline-popup {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -45%) scale(0.95);
+            background: #ffffff; width: 90%; max-width: 400px; max-height: 85vh;
+            border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            z-index: 10000; display: none; opacity: 0; overflow: hidden;
+            flex-direction: column; transition: all 0.2s; text-align: left;
+        }
+        .dict-offline-overlay.show, .dict-offline-popup.show { display: flex; opacity: 1; }
+        .dict-offline-popup.show { transform: translate(-50%, -50%) scale(1); }
+        .dict-header-bar { padding: 15px 20px; border-bottom: 1px solid #eee; display: flex; gap: 10px; align-items: center; }
+        .dict-search-input { flex: 1; padding: 10px 15px; border: 2px solid #e0e0e0; border-radius: 25px; font-size: 16px; outline: none; }
+        .dict-search-input:focus { border-color: var(--blue); }
+        .dict-close-btn { background: var(--red); color: white; border: none; width: 30px; height: 30px; border-radius: 50%; font-weight: bold; cursor: pointer; }
+        .dict-content-scroll { padding: 20px; overflow-y: auto; flex: 1; }
+        .dict-word-header { display: flex; align-items: center; gap: 12px; margin-bottom: 5px; }
+        .dict-icon { font-size: 24px; }
+        .dict-word-title { font-size: 28px; font-weight: 900; color: var(--blue); }
+        .dict-speaker-btn { background: var(--yellow); border: none; width: 36px; height: 36px; border-radius: 50%; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .dict-speaker-btn:active { transform: scale(0.95); }
+        .dict-ipa { font-size: 18px; color: #666; font-style: italic; margin-bottom: 10px; }
+        .dict-pos { display: inline-block; background: var(--green); color: white; padding: 4px 10px; border-radius: 8px; font-weight: 800; font-size: 14px; margin-bottom: 15px; }
+        .dict-section-title { font-size: 14px; color: #666; font-weight: bold; text-transform: uppercase; margin-top: 15px; margin-bottom: 5px; }
+        .dict-en-mean { font-size: 16px; font-weight: 600; color: #444; }
+        .dict-vi-mean { font-size: 18px; font-weight: 800; color: var(--red); margin-bottom: 10px; }
+        .dict-example-box { background: #f8f9fa; border-left: 4px solid var(--blue); padding: 10px 15px; border-radius: 4px 8px 8px 4px; margin: 10px 0; }
+        .dict-ex-en { font-size: 16px; font-style: italic; color: #222; margin-bottom: 4px; }
+        .dict-ex-vi { font-size: 15px; color: #666; }
+        .dict-tags-container { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+        .dict-tag { background: #e9ecef; color: #495057; padding: 3px 8px; border-radius: 12px; font-size: 13px; }
+        .dict-error-msg { text-align: center; color: #666; padding: 30px 10px; }
+        
+        .dict-word-click { cursor: pointer; transition: all 0.2s; border-bottom: 1px dashed transparent; }
+        .dict-word-click:hover { color: var(--blue); background: rgba(19, 104, 206, 0.1); border-bottom: 1px dashed var(--blue); }
+        /* ============================================================ */
+
+        @media (max-width: 768px) {
+            .q-text { font-size: 20px; }
+            .option { font-size: 18px; padding: 10px; }
+            .key { font-size: 14px; padding: 8px; min-width: 30px; }
+            .input-blank { font-size: 20px; width: 120px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header class="header">
+        <a href="../PRESENT CONTINUOUS TENSE.html" class="home-btn" title="Trang chủ">🏠</a>
+        <button class="tab active" onclick="openTab('level1', this)">L1: CHỌN ĐÚNG</button>
+        <button class="tab" onclick="openTab('level2', this)">L2: ĐIỀN TỪ</button>
+        <button class="tab" onclick="openTab('level3', this)">L3: ĐẶT CÂU HỎI</button>
+        <button class="tab" onclick="replayCurrentLevel()" style="background:#27ae60; border-color:#27ae60; color:white; font-weight:900;" title="Làm lại và trộn ngẫu nhiên câu hỏi của Level này">🔄 Replay (Trộn câu)</button>
+    </header>
+
+    <div class="status-banner">
+        <div>✔️ Đúng: <span class="stat-badge badge-correct" id="correct-display">0</span></div>
+        <div>❌ Sai: <span class="stat-badge badge-wrong" id="wrong-display">0</span></div>
+        <button onclick="replayCurrentLevel()" style="background:#27ae60; color:white; border:none; padding:4px 14px; border-radius:20px; font-weight:800; cursor:pointer; font-size:14px; margin-left:10px;">🔄 Replay</button>
+    </div>
+
+    <div class="hint-banner">
+        💡 <span class="formula-part f-sub">S</span> + <span class="formula-part f-be">am / is / are</span> + <span class="formula-part f-ving">V-ing</span> ...
+    </div>
+
+    <main class="main-stage"></main>
+
+    <div class="keyboard-container" id="virtual-keyboard">
+        <button class="close-kb-btn" onclick="hideKeyboard()">X</button>
+        <div class="keyboard-row">
+            <div class="key" onclick="typeKey('Q')">Q</div><div class="key" onclick="typeKey('W')">W</div><div class="key" onclick="typeKey('E')">E</div>
+            <div class="key" onclick="typeKey('R')">R</div><div class="key" onclick="typeKey('T')">T</div><div class="key" onclick="typeKey('Y')">Y</div>
+            <div class="key" onclick="typeKey('U')">U</div><div class="key" onclick="typeKey('I')">I</div><div class="key" onclick="typeKey('O')">O</div>
+            <div class="key" onclick="typeKey('P')">P</div>
+        </div>
+        <div class="keyboard-row">
+            <div class="key" onclick="typeKey('A')">A</div><div class="key" onclick="typeKey('S')">S</div><div class="key" onclick="typeKey('D')">D</div>
+            <div class="key" onclick="typeKey('F')">F</div><div class="key" onclick="typeKey('G')">G</div><div class="key" onclick="typeKey('H')">H</div>
+            <div class="key" onclick="typeKey('J')">J</div><div class="key" onclick="typeKey('K')">K</div><div class="key" onclick="typeKey('L')">L</div>
+        </div>
+        <div class="keyboard-row">
+            <div class="key" onclick="typeKey('Z')">Z</div><div class="key" onclick="typeKey('X')">X</div><div class="key" onclick="typeKey('C')">C</div>
+            <div class="key" onclick="typeKey('V')">V</div><div class="key" onclick="typeKey('B')">B</div><div class="key" onclick="typeKey('N')">N</div>
+            <div class="key" onclick="typeKey('M')">M</div><div class="key" onclick="typeKey('?')">?</div><div class="key" onclick="typeKey('\'')">'</div>
+        </div>
+        <div class="keyboard-row">
+            <div class="key wide action-del" onclick="deleteKey()">XÓA</div>
+            <div class="key space" onclick="typeKey(' ')">DẤU CÁCH</div>
+            <div class="key wide action-check" onclick="checkTypingAnswer()">KIỂM TRA</div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== GIAO DIỆN TỪ ĐIỂN OFFLINE ==================== -->
+<div class="dict-offline-overlay" id="dict-offline-overlay"></div>
+<div class="dict-offline-popup" id="dict-offline-popup">
+    <div class="dict-header-bar">
+        <input type="text" id="dict-search-input" class="dict-search-input" placeholder="Tìm kiếm từ...">
+        <button id="dict-close-btn" class="dict-close-btn">✕</button>
+    </div>
+    <div id="dict-content-scroll" class="dict-content-scroll"></div>
+</div>
+<!-- ==================================================================== -->
+
+<script>
+    // ==================== HỆ THỐNG ÂM THANH (WEB AUDIO API) ====================
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    let audioCtx;
+
+    function playSound(type) {
+        if (!audioCtx) audioCtx = new AudioContext();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        
+        const oscillator = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+
+        if (type === 'correct') {
+            // Tiếng "Ting" nhẹ nhàng
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(600, audioCtx.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.1);
+            gainNode.gain.setValueAtTime(0.5, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + 0.3);
+        } else {
+            // Tiếng "Bíp" sai
+            oscillator.type = 'triangle';
+            oscillator.frequency.setValueAtTime(250, audioCtx.currentTime);
+            oscillator.frequency.exponentialRampToValueAtTime(150, audioCtx.currentTime + 0.2);
+            gainNode.gain.setValueAtTime(0.5, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            oscillator.start();
+            oscillator.stop(audioCtx.currentTime + 0.3);
+        }
+    }
+    
+    // ==================== HỆ THỐNG PHÁT ÂM CÂU ĐÁP ÁN ====================
+    let currentSentenceAudio = null;
+    function playSentenceAudio(levelStr, indexStr) {
+        // Dừng audio cũ nếu đang phát
+        if (currentSentenceAudio) {
+            currentSentenceAudio.pause();
+            currentSentenceAudio.currentTime = 0;
+        }
+        const levelNum = levelStr.replace('level', ''); 
+        const qNum = parseInt(indexStr) + 1; 
+        const audioPath = `sounds/L${levelNum}Q${qNum}.mp3`;
+        
+        currentSentenceAudio = new Audio(audioPath);
+        currentSentenceAudio.play().catch(e => console.log("Audio not found or blocked: " + audioPath));
+    }
+    // ===========================================================================
+
+    const questionsData = {
+        level1: [
+            { q: "1. Look! The baby <div class='input-wrapper'><input type='text' class='input-blank' value='___' readonly></div>.", options: ["is sleeping", "are sleeping", "sleeps", "is sleep"], ans: "is sleeping", trans: "Nhìn kìa! Em bé đang ngủ." },
+            { q: "2. Listen! Someone <div class='input-wrapper'><input type='text' class='input-blank' value='___' readonly></div> the piano.", options: ["is play", "playing", "is playing", "are playing"], ans: "is playing", trans: "Nghe kìa! Ai đó đang chơi đàn piano." },
+            { q: "3. They <div class='input-wrapper'><input type='text' class='input-blank' value='___' readonly></div> football in the park now.", options: ["is playing", "are playing", "play", "am playing"], ans: "are playing", trans: "Họ đang chơi bóng đá ở công viên lúc này." },
+            { q: "4. What <div class='input-wrapper'><input type='text' class='input-blank' value='___' readonly></div> doing at the moment?", options: ["you are", "is you", "are you", "do you"], ans: "are you", trans: "Bạn đang làm gì vào lúc này thế?" },
+            { q: "5. She <div class='input-wrapper'><input type='text' class='input-blank' value='___' readonly></div> a letter to her friend.", options: ["is writing", "is writting", "writes", "are writing"], ans: "is writing", trans: "Cô ấy đang viết thư cho bạn của mình." },
+            { q: "6. I <div class='input-wrapper'><input type='text' class='input-blank' value='___' readonly></div> my homework right now.", options: ["is doing", "am doing", "do", "doing"], ans: "am doing", trans: "Tôi đang làm bài tập về nhà ngay bây giờ." },
+            { q: "7. It <div class='input-wrapper'><input type='text' class='input-blank' value='___' readonly></div> very hard outside.", options: ["is raining", "rains", "is rain", "are raining"], ans: "is raining", trans: "Trời đang mưa rất to ở bên ngoài." },
+            { q: "8. Why <div class='input-wrapper'><input type='text' class='input-blank' value='___' readonly></div> you crying?", options: ["is", "do", "am", "are"], ans: "are", trans: "Tại sao bạn lại đang khóc thế?" },
+            { q: "9. We <div class='input-wrapper'><input type='text' class='input-blank' value='___' readonly></div> for the bus.", options: ["is waiting", "are wait", "are waiting", "waits"], ans: "are waiting", trans: "Chúng tôi đang đợi xe buýt." },
+            { q: "10. Look! The birds <div class='input-wrapper'><input type='text' class='input-blank' value='___' readonly></div> in the sky.", options: ["is flying", "are flying", "fly", "flies"], ans: "are flying", trans: "Nhìn kìa! Những con chim đang bay trên bầu trời." },
+            { q: "11. My father <div class='input-wrapper'><input type='text' class='input-blank' value='___' readonly></div> the car now.", options: ["is washing", "washes", "are washing", "washing"], ans: "is washing", trans: "Bố tôi đang rửa xe ô tô lúc này." },
+            { q: "12. They <div class='input-wrapper'><input type='text' class='input-blank' value='___' readonly></div> not watching TV.", options: ["is", "are", "do", "am"], ans: "are", trans: "Họ đang không xem tivi." },
+            { q: "13. <div class='input-wrapper'><input type='text' class='input-blank' value='___' readonly></div> he cooking dinner?", options: ["Are", "Do", "Is", "Does"], ans: "Is", trans: "Anh ấy có đang nấu bữa tối không?" },
+            { q: "14. Shhh! The students <div class='input-wrapper'><input type='text' class='input-blank' value='___' readonly></div> an exam.", options: ["are taking", "is taking", "takes", "taking"], ans: "are taking", trans: "Suỵt! Các học sinh đang làm bài kiểm tra." },
+            { q: "15. I <div class='input-wrapper'><input type='text' class='input-blank' value='___' readonly></div> not feeling well today.", options: ["is", "am", "are", "do"], ans: "am", trans: "Hôm nay tôi đang cảm thấy không khỏe." }
+        ],
+        level2: [
+            { q: "16. My mom (bake) <div class='input-wrapper' onclick='openKeyboard(this)' data-ans='is baking'><input type='text' class='input-blank' placeholder='Nhấn để nhập...'></div> a cake in the kitchen now.", ans: "is baking", trans: "Mẹ tôi đang nướng bánh trong bếp bây giờ." },
+            { q: "17. Where (they / go) <div class='input-wrapper' onclick='openKeyboard(this)' data-ans='are they going'><input type='text' class='input-blank' placeholder='Nhấn để nhập...'></div> at the moment?", ans: "are they going", trans: "Họ đang đi đâu vào lúc này?" },
+            { q: "18. Listen! The phone (ring) <div class='input-wrapper' onclick='openKeyboard(this)' data-ans='is ringing'><input type='text' class='input-blank' placeholder='Nhấn để nhập...'></div>.", ans: "is ringing", trans: "Nghe kìa! Điện thoại đang reo." },
+            { q: "19. I (not / study) <div class='input-wrapper' onclick='openKeyboard(this)' data-ans='am not studying'><input type='text' class='input-blank' placeholder='Nhấn để nhập...'></div> French this year.", ans: "am not studying", trans: "Năm nay tôi không đang học tiếng Pháp." },
+            { q: "20. Look! The cat (run) <div class='input-wrapper' onclick='openKeyboard(this)' data-ans='is running'><input type='text' class='input-blank' placeholder='Nhấn để nhập...'></div> after a mouse.", ans: "is running", trans: "Nhìn kìa! Con mèo đang chạy đuổi theo một con chuột." },
+            { q: "21. (You / use) <div class='input-wrapper' onclick='openKeyboard(this)' data-ans='Are you using'><input type='text' class='input-blank' placeholder='Nhấn để nhập...'></div> your computer right now?", ans: "Are you using", trans: "Bạn có đang sử dụng máy tính ngay bây giờ không?" },
+            { q: "22. We (have) <div class='input-wrapper' onclick='openKeyboard(this)' data-ans='are having'><input type='text' class='input-blank' placeholder='Nhấn để nhập...'></div> a great time at the beach.", ans: "are having", trans: "Chúng tôi đang có một khoảng thời gian tuyệt vời ở bãi biển." },
+            { q: "23. He (sit) <div class='input-wrapper' onclick='openKeyboard(this)' data-ans='is sitting'><input type='text' class='input-blank' placeholder='Nhấn để nhập...'></div> on the sofa and reading a book.", ans: "is sitting", trans: "Anh ấy đang ngồi trên ghế sofa và đọc sách." },
+            { q: "24. (It / snow) <div class='input-wrapper' onclick='openKeyboard(this)' data-ans='Is it snowing'><input type='text' class='input-blank' placeholder='Nhấn để nhập...'></div> outside?", ans: "Is it snowing", trans: "Trời có đang mưa tuyết ở ngoài không?" },
+            { q: "25. My brother (not / work) <div class='input-wrapper' onclick='openKeyboard(this)' data-ans='is not working'><input type='text' class='input-blank' placeholder='Nhấn để nhập...'></div> today.", ans: "is not working", trans: "Anh trai tôi không đi làm ngày hôm nay." },
+            { q: "26. Who (she / talk) <div class='input-wrapper' onclick='openKeyboard(this)' data-ans='is she talking'><input type='text' class='input-blank' placeholder='Nhấn để nhập...'></div> to on the phone?", ans: "is she talking", trans: "Cô ấy đang nói chuyện với ai trên điện thoại vậy?" },
+            { q: "27. Look! They (dance) <div class='input-wrapper' onclick='openKeyboard(this)' data-ans='are dancing'><input type='text' class='input-blank' placeholder='Nhấn để nhập...'></div> together.", ans: "are dancing", trans: "Nhìn kìa! Họ đang khiêu vũ cùng nhau." },
+            { q: "28. I (clean) <div class='input-wrapper' onclick='openKeyboard(this)' data-ans='am cleaning'><input type='text' class='input-blank' placeholder='Nhấn để nhập...'></div> my room at the moment.", ans: "am cleaning", trans: "Tôi đang dọn dẹp phòng của mình vào lúc này." },
+            { q: "29. The sun (shine) <div class='input-wrapper' onclick='openKeyboard(this)' data-ans='is shining'><input type='text' class='input-blank' placeholder='Nhấn để nhập...'></div> brightly today.", ans: "is shining", trans: "Hôm nay mặt trời đang tỏa sáng rực rỡ." },
+            { q: "30. Why (you / laugh) <div class='input-wrapper' onclick='openKeyboard(this)' data-ans='are you laughing'><input type='text' class='input-blank' placeholder='Nhấn để nhập...'></div>?", ans: "are you laughing", trans: "Tại sao bạn lại đang cười thế?" }
+        ],
+        level3: [
+            { q: "31. He is reading <span class='underlined'>a book</span>.<br><div class='input-wrapper' onclick='openKeyboard(this)' data-ans='What is he reading?'><input type='text' class='input-blank' style='width:100%' placeholder='Đặt câu hỏi cho từ gạch chân...'></div>", ans: "What is he reading?", trans: "Anh ấy đang đọc gì thế?" },
+            { q: "32. They are playing in <span class='underlined'>the garden</span>.<br><div class='input-wrapper' onclick='openKeyboard(this)' data-ans='Where are they playing?'><input type='text' class='input-blank' style='width:100%' placeholder='Đặt câu hỏi...'></div>", ans: "Where are they playing?", trans: "Họ đang chơi ở đâu thế?" },
+            { q: "33. <span class='underlined'>My mother</span> is cooking dinner.<br><div class='input-wrapper' onclick='openKeyboard(this)' data-ans='Who is cooking dinner?'><input type='text' class='input-blank' style='width:100%' placeholder='Đặt câu hỏi...'></div>", ans: "Who is cooking dinner?", trans: "Ai đang nấu bữa tối thế?" },
+            { q: "34. She is crying <span class='underlined'>because she is sad</span>.<br><div class='input-wrapper' onclick='openKeyboard(this)' data-ans='Why is she crying?'><input type='text' class='input-blank' style='width:100%' placeholder='Đặt câu hỏi...'></div>", ans: "Why is she crying?", trans: "Tại sao cô ấy lại đang khóc?" },
+            { q: "35. I am going to school <span class='underlined'>by bus</span>.<br><div class='input-wrapper' onclick='openKeyboard(this)' data-ans='How are you going to school?'><input type='text' class='input-blank' style='width:100%' placeholder='Đặt câu hỏi...'></div>", ans: "How are you going to school?", trans: "Bạn đang đến trường bằng phương tiện gì?" },
+            { q: "36. The baby is sleeping <span class='underlined'>now</span>.<br><div class='input-wrapper' onclick='openKeyboard(this)' data-ans='When is the baby sleeping?'><input type='text' class='input-blank' style='width:100%' placeholder='Đặt câu hỏi...'></div>", ans: "When is the baby sleeping?", trans: "Em bé đang ngủ khi nào?" },
+            { q: "37. He is wearing <span class='underlined'>a blue shirt</span>.<br><div class='input-wrapper' onclick='openKeyboard(this)' data-ans='What is he wearing?'><input type='text' class='input-blank' style='width:100%' placeholder='Đặt câu hỏi...'></div>", ans: "What is he wearing?", trans: "Anh ấy đang mặc cái gì?" },
+            { q: "38. We are learning <span class='underlined'>English</span>.<br><div class='input-wrapper' onclick='openKeyboard(this)' data-ans='What are you learning?'><input type='text' class='input-blank' style='width:100%' placeholder='Đặt câu hỏi...'></div>", ans: "What are you learning?", trans: "Các bạn đang học môn gì thế?" },
+            { q: "39. <span class='underlined'>The cats</span> are running in the yard.<br><div class='input-wrapper' onclick='openKeyboard(this)' data-ans='What are running in the yard?'><input type='text' class='input-blank' style='width:100%' placeholder='Đặt câu hỏi...'></div>", ans: "What are running in the yard?", trans: "Cái gì đang chạy trong sân thế?" },
+            { q: "40. They are staying <span class='underlined'>in a hotel</span>.<br><div class='input-wrapper' onclick='openKeyboard(this)' data-ans='Where are they staying?'><input type='text' class='input-blank' style='width:100%' placeholder='Đặt câu hỏi...'></div>", ans: "Where are they staying?", trans: "Họ đang ở đâu?" },
+            { q: "41. I am drinking <span class='underlined'>orange juice</span>.<br><div class='input-wrapper' onclick='openKeyboard(this)' data-ans='What are you drinking?'><input type='text' class='input-blank' style='width:100%' placeholder='Đặt câu hỏi...'></div>", ans: "What are you drinking?", trans: "Bạn đang uống gì thế?" },
+            { q: "42. She is visiting <span class='underlined'>her grandparents</span>.<br><div class='input-wrapper' onclick='openKeyboard(this)' data-ans='Who is she visiting?'><input type='text' class='input-blank' style='width:100%' placeholder='Đặt câu hỏi...'></div>", ans: "Who is she visiting?", trans: "Cô ấy đang đi thăm ai?" },
+            { q: "43. They are leaving <span class='underlined'>at 7 o'clock</span>.<br><div class='input-wrapper' onclick='openKeyboard(this)' data-ans='What time are they leaving?'><input type='text' class='input-blank' style='width:100%' placeholder='Đặt câu hỏi...'></div>", ans: "What time are they leaving?", trans: "Mấy giờ họ sẽ rời đi?" },
+            { q: "44. He is practicing <span class='underlined'>the guitar</span>.<br><div class='input-wrapper' onclick='openKeyboard(this)' data-ans='What is he practicing?'><input type='text' class='input-blank' style='width:100%' placeholder='Đặt câu hỏi...'></div>", ans: "What is he practicing?", trans: "Anh ấy đang luyện tập cái gì?" },
+            { q: "45. We are traveling to <span class='underlined'>Da Lat</span>.<br><div class='input-wrapper' onclick='openKeyboard(this)' data-ans='Where are you traveling to?'><input type='text' class='input-blank' style='width:100%' placeholder='Đặt câu hỏi...'></div>", ans: "Where are you traveling to?", trans: "Các bạn đang đi du lịch ở đâu?" }
+        ]
+    };
+
+    let currentTab = 'level1';
+    let slideIndexes = { level1: 0, level2: 0, level3: 0 };
+    let score = { correct: 0, wrong: 0 };
+    let activeInputWrapper = null;
+
+    function renderSlides() {
+        const mainStage = document.querySelector('.main-stage');
+        let html = '';
+        Object.keys(questionsData).forEach(level => {
+            questionsData[level].forEach((item, index) => {
+                const isActive = level === currentTab && index === slideIndexes[level] ? 'active' : '';
+                let content = '';
+                if (level === 'level1') {
+                    const optionsHtml = item.options.map(opt => `<div class="option" onclick="checkOptionAnswer('${opt}', '${item.ans}', this, '${level}-${index}')">${opt}</div>`).join('');
+                    content = `<div class="options-grid">${optionsHtml}</div>`;
+                }
+                html += `
+                    <div class="slide ${level}-slide ${isActive}" id="${level}-${index}">
+                        <div class="q-text">${item.q}</div>
+                        <div style="text-align: center; margin-bottom: 8px;">
+                            <button type="button" class="btn-slide-trans" onclick="toggleSlideTrans('${level}-${index}', this)" style="background: #e3f2fd; border: 1px solid #90caf9; color: #1565c0; padding: 4px 14px; border-radius: 15px; font-size: 14px; font-weight: 700; cursor: pointer;">💡 Nhấn xem dịch câu</button>
+                        </div>
+                        <div class="trans-popup-container" id="trans-box-${level}-${index}"><div class="trans-popup-content">${item.trans}</div></div>
+                        ${content}
+                        <div class="controls">
+                            <button class="nav-btn" onclick="changeSlide('${level}', -1)" ${index === 0 ? 'disabled' : ''}>Back</button>
+                            ${level !== 'level1' ? `<button class="nav-btn" style="background:var(--green);color:white" onclick="checkTypingAnswer()">Kiểm tra</button>` : ''}
+                            <button class="nav-btn" onclick="changeSlide('${level}', 1)" ${index === questionsData[level].length - 1 ? 'disabled' : ''}>Next</button>
+                        </div>
+                    </div>`;
+            });
+        });
+        mainStage.innerHTML = html;
+        makeWordsClickable();
+    }
+
+    // ==================== HỆ THỐNG TỪ ĐIỂN OFFLINE ====================
+    // 1. Data 
+   const DICT_RAW_DATA = {
+    "look": { word: "look", ipa: "/lʊk/", pos: "Verb", en_meaning: "direct one's gaze toward someone or something", vi_meaning: "nhìn", ex_en: "Look! The baby is sleeping.", ex_vi: "Nhìn kìa! Em bé đang ngủ.", base_word: "", forms: ["look", "looks", "looking", "looked"] },
+    "the": { word: "the", ipa: "/ðə/", pos: "Article", en_meaning: "denoting one or more people or things already mentioned", vi_meaning: "cái, con, người (mạo từ xác định)", ex_en: "The baby is sleeping.", ex_vi: "Em bé đang ngủ.", base_word: "", forms: ["the"] },
+    "baby": { word: "baby", ipa: "/ˈbeɪbi/", pos: "Noun", en_meaning: "a very young child", vi_meaning: "em bé", ex_en: "The baby is sleeping.", ex_vi: "Em bé đang ngủ.", base_word: "", forms: ["baby", "babies"] },
+    "be": { word: "be", ipa: "/biː/", pos: "Verb", en_meaning: "exist, occur, or used as an auxiliary verb", vi_meaning: "thì, là, ở (trợ động từ)", ex_en: "The baby is sleeping.", ex_vi: "Em bé đang ngủ.", base_word: "", forms: ["be", "am", "is", "are", "was", "were", "been", "being"] },
+    "sleep": { word: "sleep", ipa: "/sliːp/", pos: "Verb", en_meaning: "rest with eyes closed", vi_meaning: "ngủ", ex_en: "The baby is sleeping.", ex_vi: "Em bé đang ngủ.", base_word: "", forms: ["sleep", "sleeps", "sleeping", "slept"] },
+    "listen": { word: "listen", ipa: "/ˈlɪsn/", pos: "Verb", en_meaning: "give attention to sound", vi_meaning: "nghe, lắng nghe", ex_en: "Listen! Someone is playing the piano.", ex_vi: "Nghe kìa! Ai đó đang chơi đàn piano.", base_word: "", forms: ["listen", "listens", "listening", "listened"] },
+    "someone": { word: "someone", ipa: "/ˈsʌmwʌn/", pos: "Pronoun", en_meaning: "an unknown or unspecified person", vi_meaning: "ai đó", ex_en: "Someone is playing the piano.", ex_vi: "Ai đó đang chơi đàn piano.", base_word: "", forms: ["someone"] },
+    "play": { word: "play", ipa: "/pleɪ/", pos: "Verb", en_meaning: "engage in activity for enjoyment or play an instrument", vi_meaning: "chơi", ex_en: "Someone is playing the piano.", ex_vi: "Ai đó đang chơi đàn piano.", base_word: "", forms: ["play", "plays", "playing", "played"] },
+    "piano": { word: "piano", ipa: "/piˈænəʊ/", pos: "Noun", en_meaning: "a large keyboard musical instrument", vi_meaning: "đàn piano", ex_en: "Someone is playing the piano.", ex_vi: "Ai đó đang chơi đàn piano.", base_word: "", forms: ["piano", "pianos"] },
+    "they": { word: "they", ipa: "/ðeɪ/", pos: "Pronoun", en_meaning: "used to refer to two or more people or things", vi_meaning: "họ, chúng", ex_en: "They are playing football in the park now.", ex_vi: "Họ đang chơi bóng đá ở công viên lúc này.", base_word: "", forms: ["they", "them", "their", "theirs"] },
+    "football": { word: "football", ipa: "/ˈfʊtbɔːl/", pos: "Noun", en_meaning: "a team game played with a spherical ball", vi_meaning: "bóng đá", ex_en: "They are playing football in the park now.", ex_vi: "Họ đang chơi bóng đá ở công viên lúc này.", base_word: "", forms: ["football", "footballs"] },
+    "in": { word: "in", ipa: "/ɪn/", pos: "Preposition", en_meaning: "expressing the situation of something that is enclosed or surrounded", vi_meaning: "trong, ở trong", ex_en: "They are playing football in the park now.", ex_vi: "Họ đang chơi bóng đá ở công viên lúc này.", base_word: "", forms: ["in"] },
+    "park": { word: "park", ipa: "/pɑːrk/", pos: "Noun", en_meaning: "a large public green area in a town", vi_meaning: "công viên", ex_en: "They are playing football in the park now.", ex_vi: "Họ đang chơi bóng đá ở công viên lúc này.", base_word: "", forms: ["park", "parks"] },
+    "now": { word: "now", ipa: "/naʊ/", pos: "Adverb", en_meaning: "at the present time", vi_meaning: "bây giờ, lúc này", ex_en: "They are playing football in the park now.", ex_vi: "Họ đang chơi bóng đá ở công viên lúc này.", base_word: "", forms: ["now"] },
+    "what": { word: "what", ipa: "/wɒt/", pos: "Pronoun", en_meaning: "asking for information specifying something", vi_meaning: "cái gì, gì", ex_en: "What are you doing at the moment?", ex_vi: "Bạn đang làm gì vào lúc này thế?", base_word: "", forms: ["what"] },
+    "you": { word: "you", ipa: "/juː/", pos: "Pronoun", en_meaning: "used to refer to the person or people that the speaker is addressing", vi_meaning: "bạn, các bạn", ex_en: "What are you doing at the moment?", ex_vi: "Bạn đang làm gì vào lúc này thế?", base_word: "", forms: ["you", "your", "yours"] },
+    "do": { word: "do", ipa: "/duː/", pos: "Verb", en_meaning: "perform an action", vi_meaning: "làm", ex_en: "What are you doing at the moment?", ex_vi: "Bạn đang làm gì vào lúc này thế?", base_word: "", forms: ["do", "does", "doing", "did", "done"] },
+    "at": { word: "at", ipa: "/æt/", pos: "Preposition", en_meaning: "expressing location or time", vi_meaning: "ở, tại, vào lúc", ex_en: "What are you doing at the moment?", ex_vi: "Bạn đang làm gì vào lúc này thế?", base_word: "", forms: ["at"] },
+    "moment": { word: "moment", ipa: "/ˈməʊmənt/", pos: "Noun", en_meaning: "a very brief period of time", vi_meaning: "lúc, khoảnh khắc", ex_en: "What are you doing at the moment?", ex_vi: "Bạn đang làm gì vào lúc này thế?", base_word: "", forms: ["moment", "moments"] },
+    "she": { word: "she", ipa: "/ʃiː/", pos: "Pronoun", en_meaning: "used to refer to a woman, girl, or female animal", vi_meaning: "cô ấy, bà ấy", ex_en: "She is writing a letter to her friend.", ex_vi: "Cô ấy đang viết thư cho bạn của mình.", base_word: "", forms: ["she", "her", "hers"] },
+    "write": { word: "write", ipa: "/raɪt/", pos: "Verb", en_meaning: "mark letters, words, or other symbols on a surface", vi_meaning: "viết", ex_en: "She is writing a letter to her friend.", ex_vi: "Cô ấy đang viết thư cho bạn của mình.", base_word: "", forms: ["write", "writes", "writing", "wrote", "written"] },
+    "a": { word: "a", ipa: "/ə/", pos: "Article", en_meaning: "used when mentioning someone or something for the first time", vi_meaning: "một", ex_en: "She is writing a letter.", ex_vi: "Cô ấy đang viết một lá thư.", base_word: "", forms: ["a"] },
+    "letter": { word: "letter", ipa: "/ˈletər/", pos: "Noun", en_meaning: "a written, typed, or printed communication", vi_meaning: "bức thư", ex_en: "She is writing a letter to her friend.", ex_vi: "Cô ấy đang viết thư cho bạn của mình.", base_word: "", forms: ["letter", "letters"] },
+    "to": { word: "to", ipa: "/tuː/", pos: "Preposition", en_meaning: "expressing motion in the direction of or to a person", vi_meaning: "đến, tới, cho", ex_en: "She is writing a letter to her friend.", ex_vi: "Cô ấy đang viết thư cho bạn của mình.", base_word: "", forms: ["to"] },
+    "her": { word: "her", ipa: "/hɜːr/", pos: "Pronoun", en_meaning: "belonging to or associated with a female", vi_meaning: "của cô ấy", ex_en: "She is writing a letter to her friend.", ex_vi: "Cô ấy đang viết thư cho bạn của mình.", base_word: "she", forms: ["her", "hers"] },
+    "friend": { word: "friend", ipa: "/frend/", pos: "Noun", en_meaning: "a person whom one knows and has a bond of mutual affection with", vi_meaning: "bạn bè", ex_en: "She is writing a letter to her friend.", ex_vi: "Cô ấy đang viết thư cho bạn của mình.", base_word: "", forms: ["friend", "friends"] },
+    "i": { word: "I", ipa: "/aɪ/", pos: "Pronoun", en_meaning: "used by a speaker to refer to himself or herself", vi_meaning: "tôi", ex_en: "I am doing my homework right now.", ex_vi: "Tôi đang làm bài tập về nhà ngay bây giờ.", base_word: "", forms: ["I", "me", "my", "mine"] },
+    "my": { word: "my", ipa: "/maɪ/", pos: "Pronoun", en_meaning: "belonging to or associated with the speaker", vi_meaning: "của tôi", ex_en: "I am doing my homework right now.", ex_vi: "Tôi đang làm bài tập về nhà của tôi.", base_word: "I", forms: ["my"] },
+    "homework": { word: "homework", ipa: "/ˈhəʊmwɜːrk/", pos: "Noun", en_meaning: "schoolwork that a student is required to do at home", vi_meaning: "bài tập về nhà", ex_en: "I am doing my homework right now.", ex_vi: "Tôi đang làm bài tập về nhà ngay bây giờ.", base_word: "", forms: ["homework"] },
+    "right": { word: "right", ipa: "/raɪt/", pos: "Adverb", en_meaning: "exactly, directly (used for emphasis)", vi_meaning: "ngay (bây giờ)", ex_en: "I am doing my homework right now.", ex_vi: "Tôi đang làm bài tập về nhà ngay bây giờ.", base_word: "", forms: ["right"] },
+    "it": { word: "it", ipa: "/ɪt/", pos: "Pronoun", en_meaning: "used to refer to a thing or used as a dummy subject", vi_meaning: "nó, trời (chủ ngữ giả)", ex_en: "It is raining very hard outside.", ex_vi: "Trời đang mưa rất to ở bên ngoài.", base_word: "", forms: ["it", "its"] },
+    "rain": { word: "rain", ipa: "/reɪn/", pos: "Verb", en_meaning: "water falling in drops from vapor condensed in the atmosphere", vi_meaning: "mưa", ex_en: "It is raining very hard outside.", ex_vi: "Trời đang mưa rất to ở bên ngoài.", base_word: "", forms: ["rain", "rains", "raining", "rained"] },
+    "very": { word: "very", ipa: "/ˈveri/", pos: "Adverb", en_meaning: "in a high degree", vi_meaning: "rất", ex_en: "It is raining very hard outside.", ex_vi: "Trời đang mưa rất to ở bên ngoài.", base_word: "", forms: ["very"] },
+    "hard": { word: "hard", ipa: "/hɑːrd/", pos: "Adverb", en_meaning: "with a great deal of effort or force", vi_meaning: "to, mạnh, chăm chỉ", ex_en: "It is raining very hard outside.", ex_vi: "Trời đang mưa rất to ở bên ngoài.", base_word: "", forms: ["hard", "harder", "hardest"] },
+    "outside": { word: "outside", ipa: "/ˌaʊtˈsaɪd/", pos: "Adverb", en_meaning: "not within the boundaries or confines of a place", vi_meaning: "bên ngoài", ex_en: "It is raining very hard outside.", ex_vi: "Trời đang mưa rất to ở bên ngoài.", base_word: "", forms: ["outside"] },
+    "why": { word: "why", ipa: "/waɪ/", pos: "Adverb", en_meaning: "for what reason or purpose", vi_meaning: "tại sao", ex_en: "Why are you crying?", ex_vi: "Tại sao bạn lại đang khóc thế?", base_word: "", forms: ["why"] },
+    "cry": { word: "cry", ipa: "/kraɪ/", pos: "Verb", en_meaning: "shed tears", vi_meaning: "khóc", ex_en: "Why are you crying?", ex_vi: "Tại sao bạn lại đang khóc thế?", base_word: "", forms: ["cry", "cries", "crying", "cried"] },
+    "we": { word: "we", ipa: "/wiː/", pos: "Pronoun", en_meaning: "used by a speaker to refer to himself or herself and one or more other people", vi_meaning: "chúng tôi, chúng ta", ex_en: "We are waiting for the bus.", ex_vi: "Chúng tôi đang đợi xe buýt.", base_word: "", forms: ["we", "us", "our", "ours"] },
+    "wait": { word: "wait", ipa: "/weɪt/", pos: "Verb", en_meaning: "stay where one is or delay action until a particular time", vi_meaning: "đợi, chờ", ex_en: "We are waiting for the bus.", ex_vi: "Chúng tôi đang đợi xe buýt.", base_word: "", forms: ["wait", "waits", "waiting", "waited"] },
+    "for": { word: "for", ipa: "/fɔːr/", pos: "Preposition", en_meaning: "indicating the object of a wait or aim", vi_meaning: "cho, để", ex_en: "We are waiting for the bus.", ex_vi: "Chúng tôi đang đợi xe buýt.", base_word: "", forms: ["for"] },
+    "bus": { word: "bus", ipa: "/bʌs/", pos: "Noun", en_meaning: "a large motor vehicle carrying passengers by road", vi_meaning: "xe buýt", ex_en: "We are waiting for the bus.", ex_vi: "Chúng tôi đang đợi xe buýt.", base_word: "", forms: ["bus", "buses"] },
+    "bird": { word: "bird", ipa: "/bɜːrd/", pos: "Noun", en_meaning: "a creature with feathers and wings", vi_meaning: "con chim", ex_en: "The birds are flying in the sky.", ex_vi: "Những con chim đang bay trên bầu trời.", base_word: "", forms: ["bird", "birds"] },
+    "fly": { word: "fly", ipa: "/flaɪ/", pos: "Verb", en_meaning: "move through the air using wings", vi_meaning: "bay", ex_en: "The birds are flying in the sky.", ex_vi: "Những con chim đang bay trên bầu trời.", base_word: "", forms: ["fly", "flies", "flying", "flew", "flown"] },
+    "sky": { word: "sky", ipa: "/skaɪ/", pos: "Noun", en_meaning: "the region of the atmosphere and outer space seen from the earth", vi_meaning: "bầu trời", ex_en: "The birds are flying in the sky.", ex_vi: "Những con chim đang bay trên bầu trời.", base_word: "", forms: ["sky", "skies"] },
+    "father": { word: "father", ipa: "/ˈfɑːðər/", pos: "Noun", en_meaning: "a man in relation to his child or children", vi_meaning: "bố, cha", ex_en: "My father is washing the car now.", ex_vi: "Bố tôi đang rửa xe ô tô lúc này.", base_word: "", forms: ["father", "fathers"] },
+    "wash": { word: "wash", ipa: "/wɒʃ/", pos: "Verb", en_meaning: "clean with water and, typically, soap", vi_meaning: "rửa, giặt", ex_en: "My father is washing the car now.", ex_vi: "Bố tôi đang rửa xe ô tô lúc này.", base_word: "", forms: ["wash", "washes", "washing", "washed"] },
+    "car": { word: "car", ipa: "/kɑːr/", pos: "Noun", en_meaning: "a four-wheeled road vehicle", vi_meaning: "xe ô tô", ex_en: "My father is washing the car now.", ex_vi: "Bố tôi đang rửa xe ô tô lúc này.", base_word: "", forms: ["car", "cars"] },
+    "not": { word: "not", ipa: "/nɒt/", pos: "Adverb", en_meaning: "used to form the negative", vi_meaning: "không", ex_en: "They are not watching TV.", ex_vi: "Họ đang không xem tivi.", base_word: "", forms: ["not"] },
+    "watch": { word: "watch", ipa: "/wɒtʃ/", pos: "Verb", en_meaning: "look at or observe attentively", vi_meaning: "xem, theo dõi", ex_en: "They are not watching TV.", ex_vi: "Họ đang không xem tivi.", base_word: "", forms: ["watch", "watches", "watching", "watched"] },
+    "tv": { word: "TV", ipa: "/ˌtiːˈviː/", pos: "Noun", en_meaning: "television", vi_meaning: "tivi, vô tuyến", ex_en: "They are not watching TV.", ex_vi: "Họ đang không xem tivi.", base_word: "television", forms: ["TV", "TVs"] },
+    "he": { word: "he", ipa: "/hiː/", pos: "Pronoun", en_meaning: "used to refer to a man, boy, or male animal", vi_meaning: "anh ấy, ông ấy", ex_en: "Is he cooking dinner?", ex_vi: "Anh ấy có đang nấu bữa tối không?", base_word: "", forms: ["he", "him", "his"] },
+    "cook": { word: "cook", ipa: "/kʊk/", pos: "Verb", en_meaning: "prepare food or a meal by combining and heating ingredients", vi_meaning: "nấu ăn", ex_en: "Is he cooking dinner?", ex_vi: "Anh ấy có đang nấu bữa tối không?", base_word: "", forms: ["cook", "cooks", "cooking", "cooked"] },
+    "dinner": { word: "dinner", ipa: "/ˈdɪnər/", pos: "Noun", en_meaning: "the main meal of the day", vi_meaning: "bữa tối", ex_en: "Is he cooking dinner?", ex_vi: "Anh ấy có đang nấu bữa tối không?", base_word: "", forms: ["dinner", "dinners"] },
+    "shhh": { word: "shhh", ipa: "/ʃ/", pos: "Interjection", en_meaning: "used to call for silence", vi_meaning: "suỵt", ex_en: "Shhh! The students are taking an exam.", ex_vi: "Suỵt! Các học sinh đang làm bài kiểm tra.", base_word: "", forms: ["shhh"] },
+    "student": { word: "student", ipa: "/ˈstjuːdnt/", pos: "Noun", en_meaning: "a person who is studying at a school or college", vi_meaning: "học sinh, sinh viên", ex_en: "The students are taking an exam.", ex_vi: "Các học sinh đang làm bài kiểm tra.", base_word: "", forms: ["student", "students"] },
+    "take": { word: "take", ipa: "/teɪk/", pos: "Verb", en_meaning: "sit for an examination or test", vi_meaning: "làm (bài kiểm tra), thi", ex_en: "The students are taking an exam.", ex_vi: "Các học sinh đang làm bài kiểm tra.", base_word: "", forms: ["take", "takes", "taking", "took", "taken"] },
+    "an": { word: "an", ipa: "/æn/", pos: "Article", en_meaning: "the form of the indefinite article 'a' used before words beginning with a vowel sound", vi_meaning: "một", ex_en: "The students are taking an exam.", ex_vi: "Các học sinh đang làm bài kiểm tra.", base_word: "a", forms: ["an"] },
+    "exam": { word: "exam", ipa: "/ɪɡˈzæm/", pos: "Noun", en_meaning: "a test of a student's knowledge or skill", vi_meaning: "bài kiểm tra, kỳ thi", ex_en: "The students are taking an exam.", ex_vi: "Các học sinh đang làm bài kiểm tra.", base_word: "", forms: ["exam", "exams"] },
+    "feel": { word: "feel", ipa: "/fiːl/", pos: "Verb", en_meaning: "experience an emotion or physical sensation", vi_meaning: "cảm thấy", ex_en: "I am not feeling well today.", ex_vi: "Hôm nay tôi đang cảm thấy không khỏe.", base_word: "", forms: ["feel", "feels", "feeling", "felt"] },
+    "well": { word: "well", ipa: "/wel/", pos: "Adjective", en_meaning: "in good health; free or recovered from illness", vi_meaning: "khỏe", ex_en: "I am not feeling well today.", ex_vi: "Hôm nay tôi đang cảm thấy không khỏe.", base_word: "", forms: ["well", "better", "best"] },
+    "today": { word: "today", ipa: "/təˈdeɪ/", pos: "Adverb", en_meaning: "on or in the course of this present day", vi_meaning: "hôm nay", ex_en: "I am not feeling well today.", ex_vi: "Hôm nay tôi đang cảm thấy không khỏe.", base_word: "", forms: ["today"] },
+"a": { word: "a", ipa: "/ə/", pos: "Article", en_meaning: "used when mentioning someone or something for the first time", vi_meaning: "một", ex_en: "My mom is baking a cake.", ex_vi: "Mẹ tôi đang nướng một cái bánh.", base_word: "", forms: ["a"] },
+    "after": { word: "after", ipa: "/ˈæftər/", pos: "Preposition", en_meaning: "in pursuit of", vi_meaning: "đuổi theo, sau", ex_en: "The cat is running after a mouse.", ex_vi: "Con mèo đang chạy đuổi theo một con chuột.", base_word: "", forms: ["after"] },
+    "and": { word: "and", ipa: "/ænd/", pos: "Conjunction", en_meaning: "used to connect words of the same part of speech, clauses, or sentences", vi_meaning: "và", ex_en: "He is sitting on the sofa and reading a book.", ex_vi: "Anh ấy đang ngồi trên ghế sofa và đọc sách.", base_word: "", forms: ["and"] },
+    "at": { word: "at", ipa: "/æt/", pos: "Preposition", en_meaning: "expressing location or arrival in a particular place or position", vi_meaning: "ở, tại, vào lúc", ex_en: "Where are they going at the moment?", ex_vi: "Họ đang đi đâu vào lúc này?", base_word: "", forms: ["at"] },
+    "baby": { word: "baby", ipa: "/ˈbeɪbi/", pos: "Noun", en_meaning: "a very young child", vi_meaning: "em bé", ex_en: "The baby is sleeping now.", ex_vi: "Em bé đang ngủ lúc này.", base_word: "", forms: ["baby", "babies"] },
+    "bake": { word: "bake", ipa: "/beɪk/", pos: "Verb", en_meaning: "cook (food) by dry heat without direct exposure to a flame, typically in an oven", vi_meaning: "nướng", ex_en: "My mom is baking a cake.", ex_vi: "Mẹ tôi đang nướng bánh.", base_word: "", forms: ["bake", "bakes", "baking", "baked"] },
+    "be": { word: "be", ipa: "/biː/", pos: "Verb", en_meaning: "exist, occur, or used as an auxiliary verb", vi_meaning: "thì, là, ở (trợ động từ)", ex_en: "He is reading a book.", ex_vi: "Anh ấy đang đọc sách.", base_word: "", forms: ["be", "am", "is", "are", "was", "were", "been", "being"] },
+    "beach": { word: "beach", ipa: "/biːtʃ/", pos: "Noun", en_meaning: "a pebbly or sandy shore, especially by the ocean", vi_meaning: "bãi biển", ex_en: "We are having a great time at the beach.", ex_vi: "Chúng tôi đang có một khoảng thời gian tuyệt vời ở bãi biển.", base_word: "", forms: ["beach", "beaches"] },
+    "because": { word: "because", ipa: "/bɪˈkɒz/", pos: "Conjunction", en_meaning: "for the reason that; since", vi_meaning: "bởi vì", ex_en: "She is crying because she is sad.", ex_vi: "Cô ấy đang khóc bởi vì cô ấy buồn.", base_word: "", forms: ["because"] },
+    "blue": { word: "blue", ipa: "/bluː/", pos: "Adjective", en_meaning: "of a color intermediate between green and violet", vi_meaning: "màu xanh dương", ex_en: "He is wearing a blue shirt.", ex_vi: "Anh ấy đang mặc chiếc áo sơ mi màu xanh dương.", base_word: "", forms: ["blue", "bluer", "bluest"] },
+    "book": { word: "book", ipa: "/bʊk/", pos: "Noun", en_meaning: "a written or printed work consisting of pages glued or sewn together", vi_meaning: "quyển sách", ex_en: "He is reading a book.", ex_vi: "Anh ấy đang đọc sách.", base_word: "", forms: ["book", "books"] },
+    "brightly": { word: "brightly", ipa: "/ˈbraɪtli/", pos: "Adverb", en_meaning: "in a way that gives out or reflects much light", vi_meaning: "sáng chói, rực rỡ", ex_en: "The sun is shining brightly today.", ex_vi: "Hôm nay mặt trời đang tỏa sáng rực rỡ.", base_word: "bright", forms: ["brightly"] },
+    "brother": { word: "brother", ipa: "/ˈbrʌðər/", pos: "Noun", en_meaning: "a man or boy in relation to other sons and daughters of his parents", vi_meaning: "anh trai, em trai", ex_en: "My brother is not working today.", ex_vi: "Anh trai tôi không đi làm ngày hôm nay.", base_word: "", forms: ["brother", "brothers"] },
+    "bus": { word: "bus", ipa: "/bʌs/", pos: "Noun", en_meaning: "a large motor vehicle carrying passengers by road", vi_meaning: "xe buýt", ex_en: "I am going to school by bus.", ex_vi: "Tôi đang đến trường bằng xe buýt.", base_word: "", forms: ["bus", "buses"] },
+    "by": { word: "by", ipa: "/baɪ/", pos: "Preposition", en_meaning: "indicating the means of achieving something (e.g. transport)", vi_meaning: "bằng (phương tiện)", ex_en: "I am going to school by bus.", ex_vi: "Tôi đang đến trường bằng xe buýt.", base_word: "", forms: ["by"] },
+    "cake": { word: "cake", ipa: "/keɪk/", pos: "Noun", en_meaning: "an item of soft, sweet food made from a mixture of flour, shortening, eggs, sugar, etc.", vi_meaning: "bánh ngọt", ex_en: "My mom is baking a cake.", ex_vi: "Mẹ tôi đang nướng bánh.", base_word: "", forms: ["cake", "cakes"] },
+    "cat": { word: "cat", ipa: "/kæt/", pos: "Noun", en_meaning: "a small domesticated carnivorous mammal", vi_meaning: "con mèo", ex_en: "The cat is running after a mouse.", ex_vi: "Con mèo đang chạy đuổi theo một con chuột.", base_word: "", forms: ["cat", "cats"] },
+    "clean": { word: "clean", ipa: "/kliːn/", pos: "Verb", en_meaning: "make something free of dirt, marks, or mess", vi_meaning: "dọn dẹp, làm sạch", ex_en: "I am cleaning my room at the moment.", ex_vi: "Tôi đang dọn dẹp phòng của mình vào lúc này.", base_word: "", forms: ["clean", "cleans", "cleaning", "cleaned"] },
+    "computer": { word: "computer", ipa: "/kəmˈpjuːtər/", pos: "Noun", en_meaning: "an electronic device for storing and processing data", vi_meaning: "máy tính", ex_en: "Are you using your computer right now?", ex_vi: "Bạn có đang sử dụng máy tính ngay bây giờ không?", base_word: "", forms: ["computer", "computers"] },
+    "cook": { word: "cook", ipa: "/kʊk/", pos: "Verb", en_meaning: "prepare food or a meal by combining and heating ingredients", vi_meaning: "nấu ăn", ex_en: "My mother is cooking dinner.", ex_vi: "Mẹ tôi đang nấu bữa tối.", base_word: "", forms: ["cook", "cooks", "cooking", "cooked"] },
+    "cry": { word: "cry", ipa: "/kraɪ/", pos: "Verb", en_meaning: "shed tears, especially as an expression of distress or pain", vi_meaning: "khóc", ex_en: "She is crying because she is sad.", ex_vi: "Cô ấy đang khóc bởi vì cô ấy buồn.", base_word: "", forms: ["cry", "cries", "crying", "cried"] },
+    "da_lat": { word: "Da Lat", ipa: "/dɑː lɑːt/", pos: "Proper Noun", en_meaning: "a city in Vietnam", vi_meaning: "Đà Lạt", ex_en: "We are traveling to Da Lat.", ex_vi: "Chúng tôi đang đi du lịch tới Đà Lạt.", base_word: "", forms: ["Da Lat"] },
+    "dance": { word: "dance", ipa: "/dæns/", pos: "Verb", en_meaning: "move rhythmically to music", vi_meaning: "nhảy múa, khiêu vũ", ex_en: "They are dancing together.", ex_vi: "Họ đang khiêu vũ cùng nhau.", base_word: "", forms: ["dance", "dances", "dancing", "danced"] },
+    "dinner": { word: "dinner", ipa: "/ˈdɪnər/", pos: "Noun", en_meaning: "the main meal of the day", vi_meaning: "bữa tối", ex_en: "My mother is cooking dinner.", ex_vi: "Mẹ tôi đang nấu bữa tối.", base_word: "", forms: ["dinner", "dinners"] },
+    "drink": { word: "drink", ipa: "/drɪŋk/", pos: "Verb", en_meaning: "take a liquid into the mouth and swallow", vi_meaning: "uống", ex_en: "I am drinking orange juice.", ex_vi: "Tôi đang uống nước cam.", base_word: "", forms: ["drink", "drinks", "drinking", "drank", "drunk"] },
+    "english": { word: "English", ipa: "/ˈɪŋɡlɪʃ/", pos: "Noun", en_meaning: "the language of England, widely used in many varieties throughout the world", vi_meaning: "tiếng Anh", ex_en: "We are learning English.", ex_vi: "Chúng tôi đang học tiếng Anh.", base_word: "", forms: ["English"] },
+    "french": { word: "French", ipa: "/frentʃ/", pos: "Noun", en_meaning: "the language of France", vi_meaning: "tiếng Pháp", ex_en: "I am not studying French this year.", ex_vi: "Năm nay tôi không đang học tiếng Pháp.", base_word: "", forms: ["French"] },
+    "garden": { word: "garden", ipa: "/ˈɡɑːrdn/", pos: "Noun", en_meaning: "a piece of ground where plants, flowers, or vegetables are cultivated", vi_meaning: "khu vườn", ex_en: "They are playing in the garden.", ex_vi: "Họ đang chơi trong khu vườn.", base_word: "", forms: ["garden", "gardens"] },
+    "go": { word: "go", ipa: "/ɡəʊ/", pos: "Verb", en_meaning: "move from one place to another", vi_meaning: "đi", ex_en: "Where are they going at the moment?", ex_vi: "Họ đang đi đâu vào lúc này?", base_word: "", forms: ["go", "goes", "going", "went", "gone"] },
+    "grandparent": { word: "grandparent", ipa: "/ˈɡrænpeərənt/", pos: "Noun", en_meaning: "a parent of one's father or mother", vi_meaning: "ông bà", ex_en: "She is visiting her grandparents.", ex_vi: "Cô ấy đang đi thăm ông bà của mình.", base_word: "", forms: ["grandparent", "grandparents"] },
+    "great": { word: "great", ipa: "/ɡreɪt/", pos: "Adjective", en_meaning: "of an extent, amount, or intensity considerably above the normal or average", vi_meaning: "tuyệt vời, to lớn", ex_en: "We are having a great time at the beach.", ex_vi: "Chúng tôi đang có một khoảng thời gian tuyệt vời ở bãi biển.", base_word: "", forms: ["great", "greater", "greatest"] },
+    "guitar": { word: "guitar", ipa: "/ɡɪˈtɑːr/", pos: "Noun", en_meaning: "a stringed musical instrument", vi_meaning: "đàn ghi ta", ex_en: "He is practicing the guitar.", ex_vi: "Anh ấy đang luyện tập đàn ghi ta.", base_word: "", forms: ["guitar", "guitars"] },
+    "have": { word: "have", ipa: "/hæv/", pos: "Verb", en_meaning: "experience or undergo", vi_meaning: "có, trải qua", ex_en: "We are having a great time.", ex_vi: "Chúng tôi đang có một khoảng thời gian tuyệt vời.", base_word: "", forms: ["have", "has", "having", "had"] },
+    "he": { word: "he", ipa: "/hiː/", pos: "Pronoun", en_meaning: "used to refer to a man, boy, or male animal", vi_meaning: "anh ấy, ông ấy", ex_en: "He is reading a book.", ex_vi: "Anh ấy đang đọc sách.", base_word: "", forms: ["he", "him", "his"] },
+    "her": { word: "her", ipa: "/hɜːr/", pos: "Pronoun", en_meaning: "belonging to or associated with a female", vi_meaning: "của cô ấy", ex_en: "She is visiting her grandparents.", ex_vi: "Cô ấy đang đi thăm ông bà của mình.", base_word: "she", forms: ["her", "hers"] },
+    "hotel": { word: "hotel", ipa: "/həʊˈtel/", pos: "Noun", en_meaning: "an establishment providing accommodations, meals, and other services for travelers", vi_meaning: "khách sạn", ex_en: "They are staying in a hotel.", ex_vi: "Họ đang ở trong một khách sạn.", base_word: "", forms: ["hotel", "hotels"] },
+    "how": { word: "how", ipa: "/haʊ/", pos: "Adverb", en_meaning: "in what way or manner", vi_meaning: "như thế nào, bằng cách nào", ex_en: "How are you going to school?", ex_vi: "Bạn đang đến trường bằng phương tiện gì?", base_word: "", forms: ["how"] },
+    "i": { word: "I", ipa: "/aɪ/", pos: "Pronoun", en_meaning: "used by a speaker to refer to himself or herself", vi_meaning: "tôi", ex_en: "I am cleaning my room.", ex_vi: "Tôi đang dọn dẹp phòng của mình.", base_word: "", forms: ["I", "me", "my", "mine"] },
+    "in": { word: "in", ipa: "/ɪn/", pos: "Preposition", en_meaning: "expressing the situation of something that is enclosed or surrounded", vi_meaning: "trong, ở trong", ex_en: "My mom is baking a cake in the kitchen.", ex_vi: "Mẹ tôi đang nướng bánh trong bếp.", base_word: "", forms: ["in"] },
+    "it": { word: "it", ipa: "/ɪt/", pos: "Pronoun", en_meaning: "used to refer to a thing or used as a dummy subject", vi_meaning: "nó, trời (chủ ngữ giả)", ex_en: "Is it snowing outside?", ex_vi: "Trời có đang mưa tuyết ở ngoài không?", base_word: "", forms: ["it", "its"] },
+    "juice": { word: "juice", ipa: "/dʒuːs/", pos: "Noun", en_meaning: "the liquid obtained from or present in fruit or vegetables", vi_meaning: "nước ép", ex_en: "I am drinking orange juice.", ex_vi: "Tôi đang uống nước cam.", base_word: "", forms: ["juice", "juices"] },
+    "kitchen": { word: "kitchen", ipa: "/ˈkɪtʃɪn/", pos: "Noun", en_meaning: "a room where food is kept, prepared, and cooked", vi_meaning: "nhà bếp", ex_en: "My mom is baking a cake in the kitchen now.", ex_vi: "Mẹ tôi đang nướng bánh trong bếp bây giờ.", base_word: "", forms: ["kitchen", "kitchens"] },
+    "laugh": { word: "laugh", ipa: "/lɑːf/", pos: "Verb", en_meaning: "make the spontaneous sounds and movements of the face and body that are the instinctive expressions of lively amusement", vi_meaning: "cười", ex_en: "Why are you laughing?", ex_vi: "Tại sao bạn lại đang cười thế?", base_word: "", forms: ["laugh", "laughs", "laughing", "laughed"] },
+    "learn": { word: "learn", ipa: "/lɜːrn/", pos: "Verb", en_meaning: "gain or acquire knowledge of or skill in (something) by study, experience, or being taught", vi_meaning: "học", ex_en: "We are learning English.", ex_vi: "Chúng tôi đang học tiếng Anh.", base_word: "", forms: ["learn", "learns", "learning", "learned"] },
+    "leave": { word: "leave", ipa: "/liːv/", pos: "Verb", en_meaning: "go away from", vi_meaning: "rời đi", ex_en: "They are leaving at 7 o'clock.", ex_vi: "Họ sẽ rời đi lúc 7 giờ.", base_word: "", forms: ["leave", "leaves", "leaving", "left"] },
+    "listen": { word: "listen", ipa: "/ˈlɪsn/", pos: "Verb", en_meaning: "give one's attention to a sound", vi_meaning: "nghe, lắng nghe", ex_en: "Listen! The phone is ringing.", ex_vi: "Nghe kìa! Điện thoại đang reo.", base_word: "", forms: ["listen", "listens", "listening", "listened"] },
+    "look": { word: "look", ipa: "/lʊk/", pos: "Verb", en_meaning: "direct one's gaze toward someone or something", vi_meaning: "nhìn", ex_en: "Look! The cat is running.", ex_vi: "Nhìn kìa! Con mèo đang chạy.", base_word: "", forms: ["look", "looks", "looking", "looked"] },
+    "mom": { word: "mom", ipa: "/mɒm/", pos: "Noun", en_meaning: "one's mother", vi_meaning: "mẹ", ex_en: "My mom is baking a cake.", ex_vi: "Mẹ tôi đang nướng bánh.", base_word: "mother", forms: ["mom", "moms"] },
+    "moment": { word: "moment", ipa: "/ˈməʊmənt/", pos: "Noun", en_meaning: "a very brief period of time", vi_meaning: "lúc, khoảnh khắc", ex_en: "Where are they going at the moment?", ex_vi: "Họ đang đi đâu vào lúc này?", base_word: "", forms: ["moment", "moments"] },
+    "mother": { word: "mother", ipa: "/ˈmʌðər/", pos: "Noun", en_meaning: "a woman in relation to her child or children", vi_meaning: "mẹ", ex_en: "My mother is cooking dinner.", ex_vi: "Mẹ tôi đang nấu bữa tối.", base_word: "", forms: ["mother", "mothers"] },
+    "mouse": { word: "mouse", ipa: "/maʊs/", pos: "Noun", en_meaning: "a small rodent that typically has a pointed snout and a long, hairless tail", vi_meaning: "con chuột", ex_en: "The cat is running after a mouse.", ex_vi: "Con mèo đang chạy đuổi theo một con chuột.", base_word: "", forms: ["mouse", "mice"] },
+    "my": { word: "my", ipa: "/maɪ/", pos: "Pronoun", en_meaning: "belonging to or associated with the speaker", vi_meaning: "của tôi", ex_en: "My brother is not working today.", ex_vi: "Anh trai tôi không đi làm ngày hôm nay.", base_word: "I", forms: ["my"] },
+    "not": { word: "not", ipa: "/nɒt/", pos: "Adverb", en_meaning: "used to form the negative", vi_meaning: "không", ex_en: "I am not studying French this year.", ex_vi: "Năm nay tôi không đang học tiếng Pháp.", base_word: "", forms: ["not"] },
+    "now": { word: "now", ipa: "/naʊ/", pos: "Adverb", en_meaning: "at the present time", vi_meaning: "bây giờ, lúc này", ex_en: "The baby is sleeping now.", ex_vi: "Em bé đang ngủ lúc này.", base_word: "", forms: ["now"] },
+    "oclock": { word: "o'clock", ipa: "/əˈklɒk/", pos: "Adverb", en_meaning: "used to specify the hour when telling time", vi_meaning: "giờ (đúng)", ex_en: "They are leaving at 7 o'clock.", ex_vi: "Họ sẽ rời đi lúc 7 giờ.", base_word: "", forms: ["o'clock"] },
+    "on": { word: "on", ipa: "/ɒn/", pos: "Preposition", en_meaning: "physically in contact with and supported by (a surface)", vi_meaning: "trên, ở trên", ex_en: "He is sitting on the sofa.", ex_vi: "Anh ấy đang ngồi trên ghế sofa.", base_word: "", forms: ["on"] },
+    "orange": { word: "orange", ipa: "/ˈɒrɪndʒ/", pos: "Noun", en_meaning: "a round citrus fruit with thick reddish-yellow skin and plenty of sweet juice", vi_meaning: "quả cam (nước cam)", ex_en: "I am drinking orange juice.", ex_vi: "Tôi đang uống nước cam.", base_word: "", forms: ["orange", "oranges"] },
+    "outside": { word: "outside", ipa: "/ˌaʊtˈsaɪd/", pos: "Adverb", en_meaning: "not within the boundaries or confines of a place", vi_meaning: "bên ngoài", ex_en: "Is it snowing outside?", ex_vi: "Trời có đang mưa tuyết ở ngoài không?", base_word: "", forms: ["outside"] },
+    "phone": { word: "phone", ipa: "/fəʊn/", pos: "Noun", en_meaning: "a telephone", vi_meaning: "điện thoại", ex_en: "The phone is ringing.", ex_vi: "Điện thoại đang reo.", base_word: "telephone", forms: ["phone", "phones"] },
+    "play": { word: "play", ipa: "/pleɪ/", pos: "Verb", en_meaning: "engage in activity for enjoyment and recreation", vi_meaning: "chơi", ex_en: "They are playing in the garden.", ex_vi: "Họ đang chơi trong khu vườn.", base_word: "", forms: ["play", "plays", "playing", "played"] },
+    "practice": { word: "practice", ipa: "/ˈpræktɪs/", pos: "Verb", en_meaning: "perform (an activity) or exercise (a skill) repeatedly or regularly in order to improve or maintain one's proficiency", vi_meaning: "luyện tập", ex_en: "He is practicing the guitar.", ex_vi: "Anh ấy đang luyện tập đàn ghi ta.", base_word: "", forms: ["practice", "practices", "practicing", "practiced"] },
+    "read": { word: "read", ipa: "/riːd/", pos: "Verb", en_meaning: "look at and comprehend the meaning of written or printed matter", vi_meaning: "đọc", ex_en: "He is reading a book.", ex_vi: "Anh ấy đang đọc sách.", base_word: "", forms: ["read", "reads", "reading", "read"] },
+    "right": { word: "right", ipa: "/raɪt/", pos: "Adverb", en_meaning: "exactly; directly (used for emphasis)", vi_meaning: "ngay (bây giờ)", ex_en: "Are you using your computer right now?", ex_vi: "Bạn có đang sử dụng máy tính ngay bây giờ không?", base_word: "", forms: ["right"] },
+    "ring": { word: "ring", ipa: "/rɪŋ/", pos: "Verb", en_meaning: "make a clear resonant or vibrating sound", vi_meaning: "reo, kêu", ex_en: "Listen! The phone is ringing.", ex_vi: "Nghe kìa! Điện thoại đang reo.", base_word: "", forms: ["ring", "rings", "ringing", "rang", "rung"] },
+    "room": { word: "room", ipa: "/ruːm/", pos: "Noun", en_meaning: "space that can be occupied", vi_meaning: "phòng", ex_en: "I am cleaning my room at the moment.", ex_vi: "Tôi đang dọn dẹp phòng của mình vào lúc này.", base_word: "", forms: ["room", "rooms"] },
+    "run": { word: "run", ipa: "/rʌn/", pos: "Verb", en_meaning: "move at a speed faster than a walk", vi_meaning: "chạy", ex_en: "The cat is running after a mouse.", ex_vi: "Con mèo đang chạy đuổi theo một con chuột.", base_word: "", forms: ["run", "runs", "running", "ran"] },
+    "sad": { word: "sad", ipa: "/sæd/", pos: "Adjective", en_meaning: "feeling or showing sorrow; unhappy", vi_meaning: "buồn", ex_en: "She is crying because she is sad.", ex_vi: "Cô ấy đang khóc bởi vì cô ấy buồn.", base_word: "", forms: ["sad", "sadder", "saddest"] },
+    "school": { word: "school", ipa: "/skuːl/", pos: "Noun", en_meaning: "an institution for educating children", vi_meaning: "trường học", ex_en: "I am going to school by bus.", ex_vi: "Tôi đang đến trường bằng xe buýt.", base_word: "", forms: ["school", "schools"] },
+    "seven": { word: "seven", ipa: "/ˈsevn/", pos: "Number", en_meaning: "equivalent to the sum of three and four; one more than six", vi_meaning: "số bảy", ex_en: "They are leaving at 7 o'clock.", ex_vi: "Họ sẽ rời đi lúc 7 giờ.", base_word: "", forms: ["seven"] },
+    "she": { word: "she", ipa: "/ʃiː/", pos: "Pronoun", en_meaning: "used to refer to a woman, girl, or female animal", vi_meaning: "cô ấy, bà ấy", ex_en: "Who is she talking to on the phone?", ex_vi: "Cô ấy đang nói chuyện với ai trên điện thoại vậy?", base_word: "", forms: ["she", "her", "hers"] },
+    "shine": { word: "shine", ipa: "/ʃaɪn/", pos: "Verb", en_meaning: "give out a bright light", vi_meaning: "chiếu sáng, tỏa sáng", ex_en: "The sun is shining brightly today.", ex_vi: "Hôm nay mặt trời đang tỏa sáng rực rỡ.", base_word: "", forms: ["shine", "shines", "shining", "shone"] },
+    "shirt": { word: "shirt", ipa: "/ʃɜːrt/", pos: "Noun", en_meaning: "a garment for the upper body", vi_meaning: "áo sơ mi", ex_en: "He is wearing a blue shirt.", ex_vi: "Anh ấy đang mặc chiếc áo sơ mi màu xanh dương.", base_word: "", forms: ["shirt", "shirts"] },
+    "sit": { word: "sit", ipa: "/sɪt/", pos: "Verb", en_meaning: "adopt or be in a position in which one's weight is supported by one's buttocks", vi_meaning: "ngồi", ex_en: "He is sitting on the sofa.", ex_vi: "Anh ấy đang ngồi trên ghế sofa.", base_word: "", forms: ["sit", "sits", "sitting", "sat"] },
+    "sleep": { word: "sleep", ipa: "/sliːp/", pos: "Verb", en_meaning: "rest with eyes closed in a state of natural unconsciousness", vi_meaning: "ngủ", ex_en: "The baby is sleeping now.", ex_vi: "Em bé đang ngủ lúc này.", base_word: "", forms: ["sleep", "sleeps", "sleeping", "slept"] },
+    "snow": { word: "snow", ipa: "/snəʊ/", pos: "Verb", en_meaning: "fall as snow", vi_meaning: "tuyết rơi", ex_en: "Is it snowing outside?", ex_vi: "Trời có đang mưa tuyết ở ngoài không?", base_word: "", forms: ["snow", "snows", "snowing", "snowed"] },
+    "sofa": { word: "sofa", ipa: "/ˈsəʊfə/", pos: "Noun", en_meaning: "a long upholstered seat with a back and arms, for two or more people", vi_meaning: "ghế sô pha", ex_en: "He is sitting on the sofa.", ex_vi: "Anh ấy đang ngồi trên ghế sofa.", base_word: "", forms: ["sofa", "sofas"] },
+    "stay": { word: "stay", ipa: "/steɪ/", pos: "Verb", en_meaning: "remain in the same place", vi_meaning: "ở lại, lưu lại", ex_en: "They are staying in a hotel.", ex_vi: "Họ đang ở trong một khách sạn.", base_word: "", forms: ["stay", "stays", "staying", "stayed"] },
+    "study": { word: "study", ipa: "/ˈstʌdi/", pos: "Verb", en_meaning: "devote time and attention to acquiring knowledge", vi_meaning: "học", ex_en: "I am not studying French this year.", ex_vi: "Năm nay tôi không đang học tiếng Pháp.", base_word: "", forms: ["study", "studies", "studying", "studied"] },
+    "sun": { word: "sun", ipa: "/sʌn/", pos: "Noun", en_meaning: "the star around which the earth orbits", vi_meaning: "mặt trời", ex_en: "The sun is shining brightly today.", ex_vi: "Hôm nay mặt trời đang tỏa sáng rực rỡ.", base_word: "", forms: ["sun", "suns"] },
+    "talk": { word: "talk", ipa: "/tɔːk/", pos: "Verb", en_meaning: "speak in order to give information or express ideas", vi_meaning: "nói chuyện", ex_en: "Who is she talking to on the phone?", ex_vi: "Cô ấy đang nói chuyện với ai trên điện thoại vậy?", base_word: "", forms: ["talk", "talks", "talking", "talked"] },
+    "the": { word: "the", ipa: "/ðə/", pos: "Article", en_meaning: "denoting one or more people or things already mentioned", vi_meaning: "cái, con, người (mạo từ xác định)", ex_en: "The phone is ringing.", ex_vi: "Điện thoại đang reo.", base_word: "", forms: ["the"] },
+    "they": { word: "they", ipa: "/ðeɪ/", pos: "Pronoun", en_meaning: "used to refer to two or more people or things", vi_meaning: "họ, chúng", ex_en: "Where are they going at the moment?", ex_vi: "Họ đang đi đâu vào lúc này?", base_word: "", forms: ["they", "them", "their", "theirs"] },
+    "this": { word: "this", ipa: "/ðɪs/", pos: "Pronoun", en_meaning: "used to identify a specific person or thing close at hand", vi_meaning: "này", ex_en: "I am not studying French this year.", ex_vi: "Năm nay tôi không đang học tiếng Pháp.", base_word: "", forms: ["this", "these"] },
+    "time": { word: "time", ipa: "/taɪm/", pos: "Noun", en_meaning: "the indefinite continued progress of existence and events in the past, present, and future", vi_meaning: "thời gian", ex_en: "What time are they leaving?", ex_vi: "Mấy giờ họ sẽ rời đi?", base_word: "", forms: ["time", "times"] },
+    "to": { word: "to", ipa: "/tuː/", pos: "Preposition", en_meaning: "expressing motion in the direction of (a particular location)", vi_meaning: "đến, tới", ex_en: "We are traveling to Da Lat.", ex_vi: "Chúng tôi đang đi du lịch tới Đà Lạt.", base_word: "", forms: ["to"] },
+    "today": { word: "today", ipa: "/təˈdeɪ/", pos: "Adverb", en_meaning: "on or in the course of this present day", vi_meaning: "hôm nay", ex_en: "The sun is shining brightly today.", ex_vi: "Hôm nay mặt trời đang tỏa sáng rực rỡ.", base_word: "", forms: ["today"] },
+    "together": { word: "together", ipa: "/təˈɡeðər/", pos: "Adverb", en_meaning: "with or in proximity to another person or people", vi_meaning: "cùng nhau", ex_en: "Look! They are dancing together.", ex_vi: "Nhìn kìa! Họ đang khiêu vũ cùng nhau.", base_word: "", forms: ["together"] },
+    "travel": { word: "travel", ipa: "/ˈtrævl/", pos: "Verb", en_meaning: "make a journey, typically of some length", vi_meaning: "du lịch, di chuyển", ex_en: "We are traveling to Da Lat.", ex_vi: "Chúng tôi đang đi du lịch tới Đà Lạt.", base_word: "", forms: ["travel", "travels", "traveling", "traveled"] },
+    "use": { word: "use", ipa: "/juːz/", pos: "Verb", en_meaning: "take, hold, or deploy (something) as a means of accomplishing a purpose", vi_meaning: "sử dụng", ex_en: "Are you using your computer right now?", ex_vi: "Bạn có đang sử dụng máy tính ngay bây giờ không?", base_word: "", forms: ["use", "uses", "using", "used"] },
+    "visit": { word: "visit", ipa: "/ˈvɪzɪt/", pos: "Verb", en_meaning: "go to see and spend time with (someone) socially", vi_meaning: "thăm, ghé thăm", ex_en: "She is visiting her grandparents.", ex_vi: "Cô ấy đang đi thăm ông bà của mình.", base_word: "", forms: ["visit", "visits", "visiting", "visited"] },
+    "we": { word: "we", ipa: "/wiː/", pos: "Pronoun", en_meaning: "used by a speaker to refer to himself or herself and one or more other people", vi_meaning: "chúng tôi, chúng ta", ex_en: "We are having a great time.", ex_vi: "Chúng tôi đang có một khoảng thời gian tuyệt vời.", base_word: "", forms: ["we", "us", "our", "ours"] },
+    "wear": { word: "wear", ipa: "/weər/", pos: "Verb", en_meaning: "have on one's body as clothing, decoration, or protection", vi_meaning: "mặc, đội", ex_en: "He is wearing a blue shirt.", ex_vi: "Anh ấy đang mặc chiếc áo sơ mi màu xanh dương.", base_word: "", forms: ["wear", "wears", "wearing", "wore", "worn"] },
+    "what": { word: "what", ipa: "/wɒt/", pos: "Pronoun", en_meaning: "asking for information specifying something", vi_meaning: "cái gì, gì", ex_en: "What is he reading?", ex_vi: "Anh ấy đang đọc gì thế?", base_word: "", forms: ["what"] },
+    "when": { word: "when", ipa: "/wen/", pos: "Adverb", en_meaning: "at what time", vi_meaning: "khi nào", ex_en: "When is the baby sleeping?", ex_vi: "Em bé đang ngủ khi nào?", base_word: "", forms: ["when"] },
+    "where": { word: "where", ipa: "/weər/", pos: "Adverb", en_meaning: "in or to what place or position", vi_meaning: "ở đâu", ex_en: "Where are they playing?", ex_vi: "Họ đang chơi ở đâu thế?", base_word: "", forms: ["where"] },
+    "who": { word: "who", ipa: "/huː/", pos: "Pronoun", en_meaning: "what or which person or people", vi_meaning: "ai", ex_en: "Who is cooking dinner?", ex_vi: "Ai đang nấu bữa tối thế?", base_word: "", forms: ["who", "whom", "whose"] },
+    "why": { word: "why", ipa: "/waɪ/", pos: "Adverb", en_meaning: "for what reason or purpose", vi_meaning: "tại sao", ex_en: "Why is she crying?", ex_vi: "Tại sao cô ấy lại đang khóc?", base_word: "", forms: ["why"] },
+    "work": { word: "work", ipa: "/wɜːrk/", pos: "Verb", en_meaning: "be engaged in physical or mental activity in order to achieve a result", vi_meaning: "làm việc", ex_en: "My brother is not working today.", ex_vi: "Anh trai tôi không đi làm ngày hôm nay.", base_word: "", forms: ["work", "works", "working", "worked"] },
+    "yard": { word: "yard", ipa: "/jɑːrd/", pos: "Noun", en_meaning: "a piece of uncultivated ground adjoining a building", vi_meaning: "cái sân", ex_en: "The cats are running in the yard.", ex_vi: "Những con mèo đang chạy trong sân.", base_word: "", forms: ["yard", "yards"] },
+    "year": { word: "year", ipa: "/jɪər/", pos: "Noun", en_meaning: "the time taken by the earth to make one revolution around the sun", vi_meaning: "năm", ex_en: "I am not studying French this year.", ex_vi: "Năm nay tôi không đang học tiếng Pháp.", base_word: "", forms: ["year", "years"] },
+    "you": { word: "you", ipa: "/juː/", pos: "Pronoun", en_meaning: "used to refer to the person or people that the speaker is addressing", vi_meaning: "bạn, các bạn", ex_en: "Are you using your computer right now?", ex_vi: "Bạn có đang sử dụng máy tính ngay bây giờ không?", base_word: "", forms: ["you", "your", "yours"] },
+    "your": { word: "your", ipa: "/jɔːr/", pos: "Pronoun", en_meaning: "belonging to or associated with the person or people that the speaker is addressing", vi_meaning: "của bạn, của các bạn", ex_en: "Are you using your computer right now?", ex_vi: "Bạn có đang sử dụng máy tính của bạn ngay bây giờ không?", base_word: "you", forms: ["your", "yours"] }
+
+
+    };
+
+    // 2. Engine
+    const DictEngine = {
+        wordIndex: {},
+        voices: [],
+
+        init() {
+            this.buildIndex();
+            this.initTTS();
+        },
+
+        buildIndex() {
+            for (const base in DICT_RAW_DATA) {
+                const entry = DICT_RAW_DATA[base];
+                const cleanBase = base.toLowerCase().trim();
+                this.wordIndex[cleanBase] = cleanBase;
+                if (entry.forms && Array.isArray(entry.forms)) {
+                    entry.forms.forEach(form => {
+                        this.wordIndex[form.toLowerCase().trim()] = cleanBase;
+                    });
+                }
+            }
+        },
+
+        initTTS() {
+            if (!('speechSynthesis' in window)) return;
+            const loadVoices = () => { this.voices = window.speechSynthesis.getVoices(); };
+            loadVoices();
+            if (speechSynthesis.onvoiceschanged !== undefined) {
+                speechSynthesis.onvoiceschanged = loadVoices;
+            }
+        },
+
+        searchWord(word) {
+            if (!word) return null;
+            const cleanWord = word.replace(/[^a-zA-Z']/g, '').toLowerCase().trim();
+            const baseKey = this.wordIndex[cleanWord];
+            return baseKey && DICT_RAW_DATA[baseKey] ? DICT_RAW_DATA[baseKey] : null;
+        },
+
+        speak(text) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.9;
+            if (this.voices.length > 0) {
+                const preferredVoice = this.voices.find(v => 
+                    v.name.includes('Aria') || v.name.includes('Zira') || 
+                    v.name.includes('David') || (v.name.includes('Google US English') && v.localService)
+                );
+                if (preferredVoice) utterance.voice = preferredVoice;
+            }
+            window.speechSynthesis.speak(utterance);
+        }
+    };
+
+    // 3. Popup UI Manager
+    const DictPopup = {
+        bindEvents() {
+            const overlay = document.getElementById('dict-offline-overlay');
+            const closeBtn = document.getElementById('dict-close-btn');
+            const searchInput = document.getElementById('dict-search-input');
+
+            const closeFunc = () => this.hide();
+            overlay.addEventListener('click', closeFunc);
+            closeBtn.addEventListener('click', closeFunc);
+
+            searchInput.addEventListener('input', (e) => {
+                const val = e.target.value.trim();
+                if (val.length > 0) this.renderData(val, false);
+            });
+        },
+
+        renderData(word, autoPlay = true) {
+            const content = document.getElementById('dict-content-scroll');
+            const data = DictEngine.searchWord(word);
+            const cleanDisplayWord = word.replace(/[^a-zA-Z']/g, '');
+
+            if (!data) {
+                content.innerHTML = `
+                    <div class="dict-error-msg">
+                        <h3>Oops!</h3>
+                        <p>Từ vựng "<b>${cleanDisplayWord}</b>" chưa có trong cơ sở dữ liệu học tập offline.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            if (autoPlay) DictEngine.speak(data.word);
+
+            let formsHTML = data.forms && data.forms.length > 0 ? `
+                <div class="dict-section-title">Word Forms</div>
+                <div class="dict-tags-container">
+                    ${data.forms.map(f => `<span class="dict-tag">${f}</span>`).join('')}
+                </div>` : '';
+            
+            let baseWordHTML = data.base_word ? `
+                <div class="dict-section-title">Base Word</div>
+                <div class="dict-tags-container"><span class="dict-tag">${data.base_word}</span></div>` : '';
+
+            content.innerHTML = `
+                <div class="dict-word-header">
+                    <span class="dict-icon">📖</span>
+                    <span class="dict-word-title">${data.word}</span>
+                    <button class="dict-speaker-btn" onclick="DictEngine.speak('${data.word}')">🔊</button>
+                </div>
+                <div class="dict-ipa">${data.ipa}</div>
+                <div class="dict-pos">${data.pos}</div>
+                
+                <div class="dict-section-title">English Meaning</div>
+                <div class="dict-en-mean">${data.en_meaning}</div>
+                
+                <div class="dict-section-title">Tiếng Việt</div>
+                <div class="dict-vi-mean">${data.vi_meaning}</div>
+
+                <div class="dict-section-title">Ví dụ</div>
+                <div class="dict-example-box">
+                    <div class="dict-ex-en">${data.ex_en}</div>
+                    <div class="dict-ex-vi">${data.ex_vi}</div>
+                </div>
+                ${baseWordHTML}
+                ${formsHTML}
+            `;
+        },
+
+        show(word) {
+            const popup = document.getElementById('dict-offline-popup');
+            const overlay = document.getElementById('dict-offline-overlay');
+            const searchInput = document.getElementById('dict-search-input');
+            
+            searchInput.value = ''; 
+            this.renderData(word, true); 
+            
+            overlay.style.display = 'block';
+            popup.style.display = 'flex';
+            
+            void popup.offsetWidth; 
+            
+            overlay.classList.add('show');
+            popup.classList.add('show');
+        },
+
+        hide() {
+            const popup = document.getElementById('dict-offline-popup');
+            const overlay = document.getElementById('dict-offline-overlay');
+            
+            overlay.classList.remove('show');
+            popup.classList.remove('show');
+            
+            setTimeout(() => {
+                overlay.style.display = 'none';
+                popup.style.display = 'none';
+            }, 200); 
+            
+            window.speechSynthesis.cancel();
+        }
+    };
+
+    // 4. Bọc từ vựng
+    function makeWordsClickable() {
+        document.querySelectorAll('.q-text, .option, .hint-banner').forEach(el => {
+            const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null, false);
+            const nodes = [];
+            let node;
+            while (node = walker.nextNode()) nodes.push(node);
+            
+            nodes.forEach(n => {
+                if (n.parentNode.tagName === 'INPUT' || n.parentNode.classList.contains('input-blank') || n.parentNode.classList.contains('f-sub')) return;
+                
+                const fragment = document.createDocumentFragment();
+                const words = n.nodeValue.split(/([a-zA-Z']+)/);
+                let changed = false;
+                
+                words.forEach(word => {
+                    if (/^[a-zA-Z']+$/.test(word)) {
+                        const span = document.createElement('span');
+                        span.className = 'dict-word-click';
+                        span.textContent = word;
+                        fragment.appendChild(span);
+                        changed = true;
+                    } else {
+                        fragment.appendChild(document.createTextNode(word));
+                    }
+                });
+                
+                if (changed) n.parentNode.replaceChild(fragment, n);
+            });
+        });
+    }
+
+    // Khởi tạo Offline Dict
+    document.addEventListener('DOMContentLoaded', () => {
+        DictEngine.init();
+        DictPopup.bindEvents();
+
+        // Uỷ quyền Click toàn cục
+        document.body.addEventListener('click', (e) => {
+            if (e.target.classList.contains('dict-word-click')) {
+                const word = e.target.innerText || e.target.textContent;
+                DictPopup.show(word);
+            }
+        });
+    });
+    // =====================================================================
+
+    window.openTab = function(tabId, btn) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+        currentTab = tabId;
+        document.getElementById(`${tabId}-${slideIndexes[tabId]}`).classList.add('active');
+        hideKeyboard();
+    }
+
+    window.changeSlide = function(level, dir) {
+        document.getElementById(`${level}-${slideIndexes[level]}`).classList.remove('active');
+        slideIndexes[level] += dir;
+        document.getElementById(`${level}-${slideIndexes[level]}`).classList.add('active');
+        hideKeyboard();
+    }
+
+    window.checkOptionAnswer = function(selected, correct, el, slideId) {
+        if (el.classList.contains('correct') || el.classList.contains('wrong')) return;
+        const slide = document.getElementById(slideId);
+        const [levelStr, indexStr] = slideId.split('-');
+
+        if (selected === correct) {
+            playSound('correct'); 
+            setTimeout(() => playSentenceAudio(levelStr, indexStr), 350);
+            el.classList.add('correct');
+            slide.querySelector('.input-blank').value = selected;
+            slide.querySelector('.trans-popup-container').classList.add('show');
+            confetti({ particleCount: 100, spread: 70 });
+            updateScore(true);
+        } else {
+            playSound('wrong'); 
+            setTimeout(() => playSentenceAudio(levelStr, indexStr), 350);
+            el.classList.add('wrong');
+            updateScore(false);
+        }
+    }
+
+    window.openKeyboard = function(wrapper) {
+        if (activeInputWrapper) activeInputWrapper.classList.remove('active');
+        activeInputWrapper = wrapper;
+        activeInputWrapper.classList.add('active');
+        document.getElementById('virtual-keyboard').classList.add('show');
+    }
+
+    window.hideKeyboard = function() {
+        document.getElementById('virtual-keyboard').classList.remove('show');
+        if (activeInputWrapper) activeInputWrapper.classList.remove('active');
+        activeInputWrapper = null;
+    }
+
+    window.typeKey = function(key) {
+        if (!activeInputWrapper) return;
+        const input = activeInputWrapper.querySelector('input');
+        if (input.placeholder) input.placeholder = '';
+        input.value += key;
+    }
+
+    window.deleteKey = function() {
+        if (!activeInputWrapper) return;
+        const input = activeInputWrapper.querySelector('input');
+        input.value = input.value.slice(0, -1);
+    }
+
+    window.checkTypingAnswer = function() {
+        const slide = document.getElementById(`${currentTab}-${slideIndexes[currentTab]}`);
+        const wrapper = slide.querySelector('.input-wrapper');
+        if (!wrapper) return;
+        const input = wrapper.querySelector('input');
+        const userAnswer = input.value.trim().toLowerCase().replace(/[.?]/g, '');
+        const correctAnswer = wrapper.dataset.ans.toLowerCase().replace(/[.?]/g, '');
+
+        if (userAnswer === correctAnswer) {
+            playSound('correct'); 
+            setTimeout(() => playSentenceAudio(currentTab, slideIndexes[currentTab]), 350);
+            wrapper.classList.remove('wrong');
+            wrapper.classList.add('correct');
+            slide.querySelector('.trans-popup-container').classList.add('show');
+            confetti({ particleCount: 150, spread: 80 });
+            updateScore(true);
+            hideKeyboard();
+        } else {
+            playSound('wrong'); 
+            setTimeout(() => playSentenceAudio(currentTab, slideIndexes[currentTab]), 350);
+            wrapper.classList.add('wrong');
+            setTimeout(() => wrapper.classList.remove('wrong'), 500);
+            updateScore(false);
+        }
+    }
+
+    function updateScore(isCorrect) {
+        if (isCorrect) score.correct++; else score.wrong++;
+        document.getElementById('correct-display').innerText = score.correct;
+        document.getElementById('wrong-display').innerText = score.wrong;
+    }
+
+    window.replayCurrentLevel = function() {
+        score = { correct: 0, wrong: 0 };
+        document.getElementById('correct-display').innerText = '0';
+        document.getElementById('wrong-display').innerText = '0';
+        slideIndexes[currentTab] = 0;
+        
+        // Trộn ngẫu nhiên câu hỏi của level hiện tại
+        questionsData[currentTab].sort(() => Math.random() - 0.5);
+        
+        renderSlides();
+        hideKeyboard();
+    };
+
+    window.toggleSlideTrans = function(slideId, btn) {
+        const box = document.getElementById(`trans-box-${slideId}`);
+        if (box) {
+            box.classList.toggle('show');
+            if (btn) btn.innerText = box.classList.contains('show') ? '🙈 Ẩn dịch câu' : '💡 Nhấn xem dịch câu';
+        }
+    };
+
+    renderSlides();
+</script>
+</body>
+</html>

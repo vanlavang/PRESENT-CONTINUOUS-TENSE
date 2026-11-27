@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Present Continuous Tense | Lesson Library</title>
+<style>
+  :root {
+    --navy: #15345b;
+    --blue: #2463eb;
+    --pale: #eef5ff;
+    --ink: #1f2937;
+    --muted: #64748b;
+    --line: #dbe5f2;
+    --white: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    color: var(--ink);
+    background: linear-gradient(135deg, #edf5ff, #f8fbff 55%, #e9f2ff);
+    min-height: 100vh;
+  }
+  header {
+    color: white;
+    background: linear-gradient(120deg, #15345b, #2463eb);
+    padding: 34px 20px 30px;
+    box-shadow: 0 5px 22px #15345b24;
+  }
+  .header-inner, main { width: min(1100px, 94%); margin: auto; }
+  .eyebrow { margin: 0 0 8px; letter-spacing: 2px; text-transform: uppercase; font-size: 12px; opacity: .85; }
+  h1 { margin: 0; font-size: clamp(26px, 4vw, 40px); }
+  .subtitle { margin: 10px 0 0; opacity: .9; font-size: 16px; }
+  main { padding: 26px 0 42px; }
+  .toolbar {
+    display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+    background: white; border: 1px solid var(--line); border-radius: 16px;
+    padding: 14px; box-shadow: 0 8px 28px #1d4c8610;
+  }
+  input[type="search"] {
+    flex: 1 1 260px; min-width: 0; padding: 12px 14px;
+    border: 1px solid #cbd5e1; border-radius: 10px; font-size: 15px; outline: none;
+  }
+  input[type="search"]:focus { border-color: var(--blue); box-shadow: 0 0 0 3px #2463eb1a; }
+  .count { color: var(--muted); font-size: 14px; padding: 0 4px; }
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 14px; margin-top: 20px;
+  }
+  .lesson {
+    display: flex; align-items: center; gap: 14px; min-height: 94px;
+    text-decoration: none; color: inherit; background: white;
+    border: 1px solid var(--line); border-radius: 14px; padding: 16px;
+    box-shadow: 0 5px 18px #1d4c8609; transition: transform .16s, box-shadow .16s, border-color .16s;
+  }
+  .lesson:hover { transform: translateY(-3px); border-color: #9bbcff; box-shadow: 0 10px 24px #1d4c8617; }
+  .number {
+    flex: 0 0 44px; height: 44px; display: grid; place-items: center;
+    border-radius: 12px; color: var(--blue); background: var(--pale);
+    font-weight: 800; font-size: 14px;
+  }
+  .lesson-title { font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+  .open-label { color: var(--muted); font-size: 12px; margin-top: 6px; }
+  .empty { display: none; margin: 24px 0; padding: 25px; text-align: center; color: var(--muted); background: white; border-radius: 14px; border: 1px dashed var(--line); }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 0 12px 24px; }
+  @media (max-width: 500px) {
+    header { padding: 28px 16px; }
+    .lesson { min-height: 82px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <p class="eyebrow">English Learning Library</p>
+    <h1>Present Continuous Tense</h1>
+    <p class="subtitle">Lessons, grammar practice, quizzes and interactive activities</p>
+  </div>
+</header>
+
+<main>
+  <div class="toolbar">
+    <input id="search" type="search" placeholder="Search lessons..." aria-label="Search lessons">
+    <span class="count" id="count">16 lessons</span>
+  </div>
+
+  <section class="grid" id="lessons" aria-label="Lesson links">
+    <a class="lesson" href="DATAS/01-Lesson.html"><span class="number">01</span><span><div class="lesson-title">Lesson Overview (Mindmap)</div><div class="open-label">Open lesson ↗</div></span></a>
+    <a class="lesson" href="DATAS/02-Structure-1.html"><span class="number">02</span><span><div class="lesson-title">Structure 1: Affirmative (+)</div><div class="open-label">Open lesson ↗</div></span></a>
+    <a class="lesson" href="DATAS/03-Structure-2.html"><span class="number">03</span><span><div class="lesson-title">Structure 2: Negative (-)</div><div class="open-label">Open lesson ↗</div></span></a>
+    <a class="lesson" href="DATAS/04-Structure-3.html"><span class="number">04</span><span><div class="lesson-title">Structure 3: Question (?)</div><div class="open-label">Open lesson ↗</div></span></a>
+    <a class="lesson" href="DATAS/05-Adding-ing.html"><span class="number">05</span><span><div class="lesson-title">Adding -ing (Spelling Rules)</div><div class="open-label">Open activity ↗</div></span></a>
+    <a class="lesson" href="DATAS/06-Sort-the-Verbs.html"><span class="number">06</span><span><div class="lesson-title">Sort the Verbs (Basic)</div><div class="open-label">Open activity ↗</div></span></a>
+    <a class="lesson" href="DATAS/07-Sort-Time-Expressions.html"><span class="number">07</span><span><div class="lesson-title">Sort Time Expressions</div><div class="open-label">Open activity ↗</div></span></a>
+    <a class="lesson" href="DATAS/08-Time-Expressions-1.html"><span class="number">08</span><span><div class="lesson-title">Time Expressions 1</div><div class="open-label">Open lesson ↗</div></span></a>
+    <a class="lesson" href="DATAS/09-Time-Expressions-2.html"><span class="number">09</span><span><div class="lesson-title">Time Expressions 2</div><div class="open-label">Open lesson ↗</div></span></a>
+    <a class="lesson" href="DATAS/10-Time-Expressions-Memory-Matching.html"><span class="number">10</span><span><div class="lesson-title">Time Expressions – Memory Matching</div><div class="open-label">Play matching game ↗</div></span></a>
+    <a class="lesson" href="DATAS/11-True-or-False.html"><span class="number">11</span><span><div class="lesson-title">True or False</div><div class="open-label">Open exercise ↗</div></span></a>
+    <a class="lesson" href="DATAS/12-Dropdown-Exercise.html"><span class="number">12</span><span><div class="lesson-title">Dropdown Exercise</div><div class="open-label">Open exercise ↗</div></span></a>
+    <a class="lesson" href="DATAS/13-WH-Question-Builder.html"><span class="number">13</span><span><div class="lesson-title">WH Question Builder</div><div class="open-label">Open activity ↗</div></span></a>
+    <a class="lesson" href="DATAS/14-WH-Questions-Master-Practice.html"><span class="number">14</span><span><div class="lesson-title">WH Questions Master Practice</div><div class="open-label">Open practice ↗</div></span></a>
+    <a class="lesson" href="DATAS/15-WH-Questions-Interactive.html"><span class="number">15</span><span><div class="lesson-title">WH Questions Interactive</div><div class="open-label">Open practice ↗</div></span></a>
+    <a class="lesson" href="DATAS/16-Quiz-Tong-Hop-39-Cau.html"><span class="number">16</span><span><div class="lesson-title">Present Continuous – 39-Question Quiz</div><div class="open-label">Open quiz ↗</div></span></a>
+  </section>
+  <div class="empty" id="empty">No lessons match your search.</div>
+</main>
+
+<footer>Present Continuous Tense • Offline lesson menu</footer>
+<script>
+  const search = document.getElementById('search');
+  const cards = [...document.querySelectorAll('.lesson')];
+  const count = document.getElementById('count');
+  const empty = document.getElementById('empty');
+
+  function filterLessons() {
+    const query = search.value.trim().toLowerCase();
+    let visible = 0;
+    cards.forEach(card => {
+      const match = card.textContent.toLowerCase().includes(query);
+      card.style.display = match ? 'flex' : 'none';
+      if (match) visible++;
+    });
+    count.textContent = `${visible} / ${cards.length} lessons`;
+    empty.style.display = visible ? 'none' : 'block';
+  }
+  search.addEventListener('input', filterLessons);
+  filterLessons();
+</script>
+</body>
+</html>

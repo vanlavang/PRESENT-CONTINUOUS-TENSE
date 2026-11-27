@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài Tập Thì Hiện Tại Tiếp Diễn - Interactive Edition</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap');
+
+        :root {
+            --red: #E21B3C;
+            --blue: #1368CE;
+            --yellow: #D89E00;
+            --green: #26890C;
+            --bg-color: #f2f2f2;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Nunito', sans-serif;
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-color);
+            overflow: hidden; 
+        }
+
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        }
+
+        .header {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(5px);
+            z-index: 10;
+        }
+
+        .home-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 5px 15px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 700;
+            color: #1e3c72;
+            background: #FFD700;
+            text-decoration: none;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .tab {
+            padding: 8px 15px;
+            border-radius: 50px;
+            font-size: 14px;
+            font-weight: 700;
+            color: white;
+            background: transparent;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            background: #FFD700;
+            color: #1e3c72;
+            border-color: #FFD700;
+            transform: scale(1.05);
+        }
+
+        .status-banner {
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            padding: 5px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .stat-badge {
+            padding: 2px 10px;
+            border-radius: 12px;
+        }
+        .badge-correct { background: var(--green); }
+        .badge-wrong { background: var(--red); }
+
+        .hint-banner {
+            background: rgba(255, 255, 255, 0.95);
+            color: #333;
+            padding: 10px;
+            text-align: center;
+            font-size: 22px;
+            font-weight: 700;
+            border-bottom: 3px solid #FFD700;
+        }
+
+        .formula-part {
+            background: #f0f4f8;
+            padding: 2px 8px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            margin: 0 3px;
+        }
+        .f-sub { color: var(--green); }
+        .f-be { color: var(--blue); }
+        .f-ving { color: var(--red); }
+
+        .main-stage {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            position: relative;
+        }
+
+        .slide {
+            background: white;
+            border-radius: 25px;
+            width: 95%;
+            max-width: 1200px;
+            height: 90%;
+            display: none; 
+            flex-direction: column;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            padding: 20px;
+        }
+
+        .slide.active { display: flex; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .q-text {
+            font-size: 32px;
+            font-weight: 800;
+            color: #333;
+            text-align: center;
+            margin: 20px 0;
+            line-height: 1.4;
+        }
+
+        .underlined {
+            text-decoration: underline;
+            text-decoration-color: var(--red);
+            text-decoration-thickness: 4px;
+            color: var(--red);
+        }
+
+        .input-blank {
+            font-size: 30px;
+            font-weight: 900;
+            color: var(--blue);
+            border: none;
+            border-bottom: 5px solid #ccc;
+            text-align: center;
+            background: #f9f9f9;
+            width: 200px;
+            padding: 5px;
+            pointer-events: none;
+        }
+
+        .input-wrapper.active .input-blank { border-bottom-color: var(--yellow); background: #fff9e6; }
+        .input-wrapper.correct .input-blank { border-bottom-color: var(--green); color: var(--green); }
+        .input-wrapper.wrong .input-blank { border-bottom-color: var(--red); color: var(--red); animation: shake 0.3s; }
+
+        @keyframes shake { 0%, 100% {transform: translateX(0);} 25% {transform: translateX(-10px);} 75% {transform: translateX(10px);} }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            width: 100%;
+        }
+
+        .option {
+            padding: 15px;
+            border-radius: 15px;
+            font-size: 24px;
+            font-weight: 800;
+            color: white;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 6px 0 rgba(0,0,0,0.2);
+            transition: transform 0.1s;
+        }
+        .option:active { transform: translateY(4px); box-shadow: none; }
+        .option:nth-child(1) { background: var(--red); }
+        .option:nth-child(2) { background: var(--blue); }
+        .option:nth-child(3) { background: var(--yellow); }
+        .option:nth-child(4) { background: var(--green); }
+        .option.correct { background: #4CAF50 !important; }
+        .option.wrong { background: #9e9e9e !important; opacity: 0.7; }
+
+        .keyboard-container {
+            position: absolute; bottom: 0; left: 0; width: 100%;
+            background: #1e3c72; padding: 15px;
+            transform: translateY(100%); transition: transform 0.3s;
+            z-index: 100; display: flex; flex-direction: column; gap: 8px;
+        }
+        .keyboard-container.show { transform: translateY(0); }
+        .keyboard-row { display: flex; justify-content: center; gap: 8px; }
+        .key {
+            background: white; padding: 12px; border-radius: 8px;
+            font-size: 20px; font-weight: 800; cursor: pointer; min-width: 45px; text-align: center;
+            box-shadow: 0 4px 0 #ccc;
+        }
+        .key.wide { min-width: 100px; }
+        .key.space { flex-grow: 1; max-width: 400px; }
+        .key.action-del { background: var(--red); color: white; }
+        .key.action-check { background: var(--green); color: white; }
+        
+        .controls { display: flex; justify-content: space-between; margin-top: auto; padding-top: 20px; }
+        .nav-btn { padding: 10px 20px; font-size: 16px; font-weight: 800; border-radius: 15px; cursor: pointer; border: none; }
+        .close-kb-btn { position: absolute; top: -40px; right: 20px; background: #FFD700; width: 40px; height: 40px; border-radius: 50%; font-weight: bold; border: none; }
+
+        .trans-popup-container { max-height: 0; opacity: 0; transition: 0.3s; text-align: center; }
+        .trans-popup-container.show { max-height: 100px; opacity: 1; margin-bottom: 10px; }
+        .trans-popup-content { background: #e3f2fd; color: #1368CE; padding: 10px; border-radius: 10px; font-weight: 700; }
+
+        /* ==================== PHẦN CSS TỪ ĐIỂN THÊM VÀO ==================== */
+        .dict-word {
+            cursor: pointer;
+            transition: color 0.2s, background 0.2s;
+            border-radius: 4px;
+        }
+        .dict-word:hover {
+            color: var(--blue);
+            background: rgba(19, 104, 206, 0.1);
+            text-decoration: underline;
+        }
+        
+        .dict-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); z-index: 1000; display: none;
+            backdrop-filter: blur(3px);
+        }
+        .dict-overlay.show { display: block; animation: fadeIn 0.3s; }
+        
+        .dict-popup {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.9);
+            background: white; padding: 25px; border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.5); z-index: 1001;
+            display: none; min-width: 320px; max-width: 90%; max-height: 80vh;
+            overflow-y: auto; opacity: 0; transition: all 0.3s; text-align: center;
+        }
+        .dict-popup.show { display: block; opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        
+        .close-dict-btn {
+            position: absolute; top: 15px; right: 15px;
+            background: var(--red); color: white; border: none;
+            border-radius: 50%; width: 30px; height: 30px;
+            cursor: pointer; font-weight: bold; font-size: 16px;
+        }
+        .dict-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; justify-content: center; }
+        .dict-word-title { font-size: 28px; color: var(--blue); font-weight: 900; }
+        .dict-audio-btn {
+            background: var(--yellow); border: none; border-radius: 50%;
+            width: 35px; height: 35px; cursor: pointer; font-size: 18px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .dict-phonetic { font-size: 18px; color: #666; font-style: italic; margin-bottom: 15px; text-align: center; }
+        .dict-pos { font-size: 16px; font-weight: 800; color: white; background: var(--green); padding: 4px 10px; border-radius: 8px; display: inline-block; margin-top: 15px; margin-bottom: 5px; text-transform: capitalize; }
+        .dict-def { font-size: 18px; color: #333; margin-left: 10px; margin-bottom: 8px; line-height: 1.5; padding-left: 10px; border-left: 3px solid #ccc; text-align: left; }
+        .dict-error { color: var(--red); font-weight: bold; text-align: center; padding: 20px 0; }
+        /* =================================================================== */
+
+        @media (max-width: 768px) {
+            .q-text { font-size: 20px; }
+            .option { font-size: 18px; padding: 10px; }
+            .key { font-size: 14px; padding: 8px; min-width: 30px; }
+            .input-blank { font-size: 20px; width: 120px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header class="header">
+        <a href="../PRESENT CONTINUOUS TENSE.html" class="home-btn" title="Trang chủ">🏠</a>
+        <button class="tab active" onclick="openTab('level1', this)">L1: CHỌN ĐÚNG</button>
+        <button class="tab" onclick="openTab('level2', this)">L2: ĐIỀN TỪ</button>
+        <button class="tab" onclick="openTab('level3', this)">L3: ĐẶT CÂU HỎI</button>
+        <button class="tab" onclick="replayCurrentLevel()" style="background:#27ae60; border-color:#27ae60; color:white; font-weight:900;" title="Làm lại và trộn ngẫu nhiên câu hỏi của Level này">🔄 Replay (Trộn câu)</button>
+    </header>
+
+    <div class="status-banner">
+        <div>✔️ Đúng: <span class="stat-badge badge-correct" id="correct-display">0</span></div>
+        <div>❌ Sai: <span class="stat-badge badge-wrong" id="wrong-display">0</span></div>
+        <button onclick="replayCurrentLevel()" style="background:#27ae60; color:white; border:none; padding:4px 14px; border-radius:20px; font-weight:800; cursor:pointer; font-size:14px; margin-left:10px;">🔄 Replay</button>
+    </div>
+
+    <div class="hint-banner">
+        💡 <span class="formula-part f-sub">S</span> + <span class="formula-part f-be">am / is / are</span> + <span class="formula-part f-ving">V-ing</span> ...
+    </div>
+
+    <main class="main-stage"></main>
+
+    <div class="keyboard-container" id="virtual-keyboard">
+        <button class="close-kb-btn" onclick="hideKeyboard()">X</button>
+        <div class="keyboard-row">
+            <div class="key" onclick="typeKey('Q')">Q</div><div class="key" onclick="typeKey('W')">W</div><div class="key" onclick="typeKey('E')">E</div>
+            <div class="key" onclick="typeKey('R')">R</div><div class="key" onclick="typeKey('T')">T</div><div class="key" onclick="typeKey('Y')">Y</div>
+            <div class="key" onclick="typeKey('U')">U</div><div class="key" onclick="typeKey('I')">I</div><div class="key" onclick="typeKey('O')">O</div>
+            <div class="key" onclick="typeKey('P')">P</div>
+        </div>
+        <div class="keyboard-row">
+            <div class="key" onclick="typeKey('A')">A</div><div class="key" onclick="typeKey('S')">S</div><div class="key" onclick="typeKey('D')">D</div>
+            <div class="key" onclick="typeKey('F')">F</div><div class="key" onclick="typeKey('G')">G</div><div class="key" onclick="typeKey('H')">H</div>
+            <div class="key" onclick="typeKey('J')">J</div><div class="key" onclick="typeKey('K')">K</div><div class="key" onclick="typeKey('L')">L</div>
+        </div>
+        <div class="keyboard-row">
+            <div class="key" onclick="typeKey('Z')">Z</div><div class="key" onclick="typeKey('X')">X</div><div class="key" onclick="typeKey('C')">C</div>
+            <div class="key" onclick="typeKey('V')">V</div><div class="key" onclick="typeKey('B')">B</div><div class="key" onclick="typeKey('N')">N</div>
+            <div class="key" onclick="typeKey('M')">M</div><div class="key" onclick="typeKey('?')">?</div><div class="key" onclick="typeKey('\'')">'</div>
+        </div>
+        <div class="keyboard-row">
+            <div class="key wide action-del" onclick="deleteKey()">XÓA</div>
+            <div class="key space" onclick="typeKey(' ')">DẤU CÁCH</div>
+            <div class="key wide action-check" onclick="checkTypingAnswer()">KIỂM TRA</div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== GIAO DIỆN TỪ ĐIỂN THÊM VÀO ==================== -->
+<div class="dict-overlay" id="dict-overlay" onclick="closeDictionary()"></div>
+<div class="dict-popup" id="dict-popup">
+    <button class="close-dict-btn" onclick="closeDictionary()">✕</button>
+    <div id="dict-content"></div>
+</div>
+<!-- ==================================================================== -->
+
+<script>
+    const questionsData = {
+        level1: [
+            { q: "1. Look! The baby <div class='input-wrapper'><input type='text' class='input-blank' value='___' readonly></div>.", options: ["is sleeping", "are sleeping", "sleeps", "is sleep"], ans: "is sleeping", trans: "Nhìn kìa! Em bé đang ngủ." },
+            { q: "2. Listen! Someone <div class='input-wrapper'><input type='text' class='input-blank' value='___' readonly></div> the piano.", options: ["is play", "playing", "is playing", "are playing"], ans: "is playing", trans: "Nghe kìa! Ai đó đang chơi đàn piano." },
+            { q: "3. They <div class='input-wrapper'><input type='text' class='input-blank' value='___' readonly></div> football in the park now.", options: ["is playing", "are playing", "play", "am playing"], ans: "are playing", trans: "Họ đang chơi bóng đá ở công viên lúc này." },
+            { q: "4. What <div class='input-wrapper'><input type='text' class='input-blank' value='___' readonly></div> doing at the moment?", options: ["you are", "is you", "are you", "do you"], ans: "are you", trans: "Bạn đang làm gì vào lúc này thế?" },
+            { q: "5. She <div class='input-wrapper'><input type='text' class='input-blank' value='___' readonly></div> a letter to her friend.", options: ["is writing", "is writting", "writes", "are writing"], ans: "is writing", trans: "Cô ấy đang viết thư cho bạn của mình." },
+            { q: "6. I <div class='input-wrapper'><input type='text' class='input-blank' value='___' readonly></div> my homework right now.", options: ["is doing", "am doing", "do", "doing"], ans: "am doing", trans: "Tôi đang làm bài tập về nhà ngay bây giờ." },
+            { q: "7. It <div class='input-wrapper'><input type='text' class='input-blank' value='___' readonly></div> very hard outside.", options: ["is raining", "rains", "is rain", "are raining"], ans: "is raining", trans: "Trời đang mưa rất to ở bên ngoài." },
+            { q: "8. Why <div class='input-wrapper'><input type='text' class='input-blank' value='___' readonly></div> you crying?", options: ["is", "do", "am", "are"], ans: "are", trans: "Tại sao bạn lại đang khóc thế?" },
+            { q: "9. We <div class='input-wrapper'><input type='text' class='input-blank' value='___' readonly></div> for the bus.", options: ["is waiting", "are wait", "are waiting", "waits"], ans: "are waiting", trans: "Chúng tôi đang đợi xe buýt." },
+            { q: "10. Look! The birds <div class='input-wrapper'><input type='text' class='input-blank' value='___' readonly></div> in the sky.", options: ["is flying", "are flying", "fly", "flies"], ans: "are flying", trans: "Nhìn kìa! Những con chim đang bay trên bầu trời." },
+            { q: "11. My father <div class='input-wrapper'><input type='text' class='input-blank' value='___' readonly></div> the car now.", options: ["is washing", "washes", "are washing", "washing"], ans: "is washing", trans: "Bố tôi đang rửa xe ô tô lúc này." },
+            { q: "12. They <div class='input-wrapper'><input type='text' class='input-blank' value='___' readonly></div> not watching TV.", options: ["is", "are", "do", "am"], ans: "are", trans: "Họ đang không xem tivi." },
+            { q: "13. <div class='input-wrapper'><input type='text' class='input-blank' value='___' readonly></div> he cooking dinner?", options: ["Are", "Do", "Is", "Does"], ans: "Is", trans: "Anh ấy có đang nấu bữa tối không?" },
+            { q: "14. Shhh! The students <div class='input-wrapper'><input type='text' class='input-blank' value='___' readonly></div> an exam.", options: ["are taking", "is taking", "takes", "taking"], ans: "are taking", trans: "Suỵt! Các học sinh đang làm bài kiểm tra." },
+            { q: "15. I <div class='input-wrapper'><input type='text' class='input-blank' value='___' readonly></div> not feeling well today.", options: ["is", "am", "are", "do"], ans: "am", trans: "Hôm nay tôi đang cảm thấy không khỏe." }
+        ],
+        level2: [
+            { q: "16. My mom (bake) <div class='input-wrapper' onclick='openKeyboard(this)' data-ans='is baking'><input type='text' class='input-blank' placeholder='Nhấn để nhập...'></div> a cake in the kitchen now.", ans: "is baking", trans: "Mẹ tôi đang nướng bánh trong bếp bây giờ." },
+            { q: "17. Where (they / go) <div class='input-wrapper' onclick='openKeyboard(this)' data-ans='are they going'><input type='text' class='input-blank' placeholder='Nhấn để nhập...'></div> at the moment?", ans: "are they going", trans: "Họ đang đi đâu vào lúc này?" },
+            { q: "18. Listen! The phone (ring) <div class='input-wrapper' onclick='openKeyboard(this)' data-ans='is ringing'><input type='text' class='input-blank' placeholder='Nhấn để nhập...'></div>.", ans: "is ringing", trans: "Nghe kìa! Điện thoại đang reo." },
+            { q: "19. I (not / study) <div class='input-wrapper' onclick='openKeyboard(this)' data-ans='am not studying'><input type='text' class='input-blank' placeholder='Nhấn để nhập...'></div> French this year.", ans: "am not studying", trans: "Năm nay tôi không đang học tiếng Pháp." },
+            { q: "20. Look! The cat (run) <div class='input-wrapper' onclick='openKeyboard(this)' data-ans='is running'><input type='text' class='input-blank' placeholder='Nhấn để nhập...'></div> after a mouse.", ans: "is running", trans: "Nhìn kìa! Con mèo đang chạy đuổi theo một con chuột." },
+            { q: "21. (You / use) <div class='input-wrapper' onclick='openKeyboard(this)' data-ans='Are you using'><input type='text' class='input-blank' placeholder='Nhấn để nhập...'></div> your computer right now?", ans: "Are you using", trans: "Bạn có đang sử dụng máy tính ngay bây giờ không?" },
+            { q: "22. We (have) <div class='input-wrapper' onclick='openKeyboard(this)' data-ans='are having'><input type='text' class='input-blank' placeholder='Nhấn để nhập...'></div> a great time at the beach.", ans: "are having", trans: "Chúng tôi đang có một khoảng thời gian tuyệt vời ở bãi biển." },
+            { q: "23. He (sit) <div class='input-wrapper' onclick='openKeyboard(this)' data-ans='is sitting'><input type='text' class='input-blank' placeholder='Nhấn để nhập...'></div> on the sofa and reading a book.", ans: "is sitting", trans: "Anh ấy đang ngồi trên ghế sofa và đọc sách." },
+            { q: "24. (It / snow) <div class='input-wrapper' onclick='openKeyboard(this)' data-ans='Is it snowing'><input type='text' class='input-blank' placeholder='Nhấn để nhập...'></div> outside?", ans: "Is it snowing", trans: "Trời có đang mưa tuyết ở ngoài không?" },
+            { q: "25. My brother (not / work) <div class='input-wrapper' onclick='openKeyboard(this)' data-ans='is not working'><input type='text' class='input-blank' placeholder='Nhấn để nhập...'></div> today.", ans: "is not working", trans: "Anh trai tôi không đi làm ngày hôm nay." },
+            { q: "26. Who (she / talk) <div class='input-wrapper' onclick='openKeyboard(this)' data-ans='is she talking'><input type='text' class='input-blank' placeholder='Nhấn để nhập...'></div> to on the phone?", ans: "is she talking", trans: "Cô ấy đang nói chuyện với ai trên điện thoại vậy?" },
+            { q: "27. Look! They (dance) <div class='input-wrapper' onclick='openKeyboard(this)' data-ans='are dancing'><input type='text' class='input-blank' placeholder='Nhấn để nhập...'></div> together.", ans: "are dancing", trans: "Nhìn kìa! Họ đang khiêu vũ cùng nhau." },
+            { q: "28. I (clean) <div class='input-wrapper' onclick='openKeyboard(this)' data-ans='am cleaning'><input type='text' class='input-blank' placeholder='Nhấn để nhập...'></div> my room at the moment.", ans: "am cleaning", trans: "Tôi đang dọn dẹp phòng của mình vào lúc này." },
+            { q: "29. The sun (shine) <div class='input-wrapper' onclick='openKeyboard(this)' data-ans='is shining'><input type='text' class='input-blank' placeholder='Nhấn để nhập...'></div> brightly today.", ans: "is shining", trans: "Hôm nay mặt trời đang tỏa sáng rực rỡ." },
+            { q: "30. Why (you / laugh) <div class='input-wrapper' onclick='openKeyboard(this)' data-ans='are you laughing'><input type='text' class='input-blank' placeholder='Nhấn để nhập...'></div>?", ans: "are you laughing", trans: "Tại sao bạn lại đang cười thế?" }
+        ],
+        level3: [
+            { q: "31. He is reading <span class='underlined'>a book</span>.<br><div class='input-wrapper' onclick='openKeyboard(this)' data-ans='What is he reading?'><input type='text' class='input-blank' style='width:100%' placeholder='Đặt câu hỏi cho từ gạch chân...'></div>", ans: "What is he reading?", trans: "Anh ấy đang đọc gì thế?" },
+            { q: "32. They are playing in <span class='underlined'>the garden</span>.<br><div class='input-wrapper' onclick='openKeyboard(this)' data-ans='Where are they playing?'><input type='text' class='input-blank' style='width:100%' placeholder='Đặt câu hỏi...'></div>", ans: "Where are they playing?", trans: "Họ đang chơi ở đâu thế?" },
+            { q: "33. <span class='underlined'>My mother</span> is cooking dinner.<br><div class='input-wrapper' onclick='openKeyboard(this)' data-ans='Who is cooking dinner?'><input type='text' class='input-blank' style='width:100%' placeholder='Đặt câu hỏi...'></div>", ans: "Who is cooking dinner?", trans: "Ai đang nấu bữa tối thế?" },
+            { q: "34. She is crying <span class='underlined'>because she is sad</span>.<br><div class='input-wrapper' onclick='openKeyboard(this)' data-ans='Why is she crying?'><input type='text' class='input-blank' style='width:100%' placeholder='Đặt câu hỏi...'></div>", ans: "Why is she crying?", trans: "Tại sao cô ấy lại đang khóc?" },
+            { q: "35. I am going to school <span class='underlined'>by bus</span>.<br><div class='input-wrapper' onclick='openKeyboard(this)' data-ans='How are you going to school?'><input type='text' class='input-blank' style='width:100%' placeholder='Đặt câu hỏi...'></div>", ans: "How are you going to school?", trans: "Bạn đang đến trường bằng phương tiện gì?" },
+            { q: "36. The baby is sleeping <span class='underlined'>now</span>.<br><div class='input-wrapper' onclick='openKeyboard(this)' data-ans='When is the baby sleeping?'><input type='text' class='input-blank' style='width:100%' placeholder='Đặt câu hỏi...'></div>", ans: "When is the baby sleeping?", trans: "Em bé đang ngủ khi nào?" },
+            { q: "37. He is wearing <span class='underlined'>a blue shirt</span>.<br><div class='input-wrapper' onclick='openKeyboard(this)' data-ans='What is he wearing?'><input type='text' class='input-blank' style='width:100%' placeholder='Đặt câu hỏi...'></div>", ans: "What is he wearing?", trans: "Anh ấy đang mặc cái gì?" },
+            { q: "38. We are learning <span class='underlined'>English</span>.<br><div class='input-wrapper' onclick='openKeyboard(this)' data-ans='What are you learning?'><input type='text' class='input-blank' style='width:100%' placeholder='Đặt câu hỏi...'></div>", ans: "What are you learning?", trans: "Các bạn đang học môn gì thế?" },
+            { q: "39. <span class='underlined'>The cats</span> are running in the yard.<br><div class='input-wrapper' onclick='openKeyboard(this)' data-ans='What are running in the yard?'><input type='text' class='input-blank' style='width:100%' placeholder='Đặt câu hỏi...'></div>", ans: "What are running in the yard?", trans: "Cái gì đang chạy trong sân thế?" },
+            { q: "40. They are staying <span class='underlined'>in a hotel</span>.<br><div class='input-wrapper' onclick='openKeyboard(this)' data-ans='Where are they staying?'><input type='text' class='input-blank' style='width:100%' placeholder='Đặt câu hỏi...'></div>", ans: "Where are they staying?", trans: "Họ đang ở đâu?" },
+            { q: "41. I am drinking <span class='underlined'>orange juice</span>.<br><div class='input-wrapper' onclick='openKeyboard(this)' data-ans='What are you drinking?'><input type='text' class='input-blank' style='width:100%' placeholder='Đặt câu hỏi...'></div>", ans: "What are you drinking?", trans: "Bạn đang uống gì thế?" },
+            { q: "42. She is visiting <span class='underlined'>her grandparents</span>.<br><div class='input-wrapper' onclick='openKeyboard(this)' data-ans='Who is she visiting?'><input type='text' class='input-blank' style='width:100%' placeholder='Đặt câu hỏi...'></div>", ans: "Who is she visiting?", trans: "Cô ấy đang đi thăm ai?" },
+            { q: "43. They are leaving <span class='underlined'>at 7 o'clock</span>.<br><div class='input-wrapper' onclick='openKeyboard(this)' data-ans='What time are they leaving?'><input type='text' class='input-blank' style='width:100%' placeholder='Đặt câu hỏi...'></div>", ans: "What time are they leaving?", trans: "Mấy giờ họ sẽ rời đi?" },
+            { q: "44. He is practicing <span class='underlined'>the guitar</span>.<br><div class='input-wrapper' onclick='openKeyboard(this)' data-ans='What is he practicing?'><input type='text' class='input-blank' style='width:100%' placeholder='Đặt câu hỏi...'></div>", ans: "What is he practicing?", trans: "Anh ấy đang luyện tập cái gì?" },
+            { q: "45. We are traveling to <span class='underlined'>Da Lat</span>.<br><div class='input-wrapper' onclick='openKeyboard(this)' data-ans='Where are you traveling to?'><input type='text' class='input-blank' style='width:100%' placeholder='Đặt câu hỏi...'></div>", ans: "Where are you traveling to?", trans: "Các bạn đang đi du lịch ở đâu?" }
+        ]
+    };
+
+    let currentTab = 'level1';
+    let slideIndexes = { level1: 0, level2: 0, level3: 0 };
+    let score = { correct: 0, wrong: 0 };
+    let activeInputWrapper = null;
+
+    function renderSlides() {
+        const mainStage = document.querySelector('.main-stage');
+        let html = '';
+        Object.keys(questionsData).forEach(level => {
+            questionsData[level].forEach((item, index) => {
+                const isActive = level === currentTab && index === slideIndexes[level] ? 'active' : '';
+                let content = '';
+                if (level === 'level1') {
+                    const optionsHtml = item.options.map(opt => `<div class="option" onclick="checkOptionAnswer('${opt}', '${item.ans}', this, '${level}-${index}')">${opt}</div>`).join('');
+                    content = `<div class="options-grid">${optionsHtml}</div>`;
+                }
+                html += `
+                    <div class="slide ${level}-slide ${isActive}" id="${level}-${index}">
+                        <div class="q-text">${item.q}</div>
+                        <div style="text-align: center; margin-bottom: 8px;">
+                            <button type="button" class="btn-slide-trans" onclick="toggleSlideTrans('${level}-${index}', this)" style="background: #e3f2fd; border: 1px solid #90caf9; color: #1565c0; padding: 4px 14px; border-radius: 15px; font-size: 14px; font-weight: 700; cursor: pointer;">💡 Nhấn xem dịch câu</button>
+                        </div>
+                        <div class="trans-popup-container" id="trans-box-${level}-${index}"><div class="trans-popup-content">${item.trans}</div></div>
+                        ${content}
+                        <div class="controls">
+                            <button class="nav-btn" onclick="changeSlide('${level}', -1)" ${index === 0 ? 'disabled' : ''}>Back</button>
+                            ${level !== 'level1' ? '<button class="nav-btn" style="background:var(--green);color:white" onclick="checkTypingAnswer()">Kiểm tra</button>' : ''}
+                            <button class="nav-btn" onclick="changeSlide('${level}', 1)" ${index === questionsData[level].length - 1 ? 'disabled' : ''}>Next</button>
+                        </div>
+                    </div>`;
+            });
+        });
+        mainStage.innerHTML = html;
+
+        // Bổ sung: Bọc các từ tiếng Anh thành có thể click để tra từ điển
+        makeWordsClickable();
+    }
+
+    // ==================== CÁC HÀM XỬ LÝ TỪ ĐIỂN ANH-VIỆT ====================
+    function makeWordsClickable() {
+        document.querySelectorAll('.q-text, .option, .hint-banner').forEach(el => {
+            const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null, false);
+            const nodes = [];
+            let node;
+            while (node = walker.nextNode()) nodes.push(node);
+            
+            nodes.forEach(n => {
+                // Bỏ qua nếu từ nằm trong thẻ input hoặc các class đặc biệt để tránh lỗi DOM
+                if (n.parentNode.tagName === 'INPUT' || n.parentNode.classList.contains('input-blank') || n.parentNode.classList.contains('f-sub')) return;
+                
+                const fragment = document.createDocumentFragment();
+                const words = n.nodeValue.split(/([a-zA-Z']+)/);
+                let changed = false;
+                
+                words.forEach(word => {
+                    if (/^[a-zA-Z']+$/.test(word)) {
+                        const span = document.createElement('span');
+                        span.className = 'dict-word';
+                        span.textContent = word;
+                        span.onclick = (e) => {
+                            e.stopPropagation();
+                            lookupDictionary(word);
+                        };
+                        fragment.appendChild(span);
+                        changed = true;
+                    } else {
+                        fragment.appendChild(document.createTextNode(word));
+                    }
+                });
+                
+                if (changed) n.parentNode.replaceChild(fragment, n);
+            });
+        });
+    }
+
+    function playAudio(word) {
+        if ('speechSynthesis' in window) {
+            const utterance = new SpeechSynthesisUtterance(word);
+            utterance.lang = 'en-US';
+            window.speechSynthesis.speak(utterance);
+        }
+    }
+
+    async function lookupDictionary(word) {
+        const cleanWord = word.replace(/[^a-zA-Z]/g, '').toLowerCase();
+        if (!cleanWord) return;
+
+        // Phát âm ngay khi click
+        playAudio(cleanWord);
+
+        const popup = document.getElementById('dict-popup');
+        const overlay = document.getElementById('dict-overlay');
+        const content = document.getElementById('dict-content');
+
+        overlay.classList.add('show');
+        popup.classList.add('show');
+        content.innerHTML = `<div style="text-align:center; padding:20px;">Đang tra cứu từ <b>"${cleanWord}"</b>...</div>`;
+
+        try {
+            // Bước 1: Lấy phiên âm (IPA) từ Free Dictionary API (không bắt lỗi nếu thất bại)
+            let phoneticText = '';
+            try {
+                const ipaRes = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${cleanWord}`);
+                if (ipaRes.ok) {
+                    const ipaData = await ipaRes.json();
+                    if (ipaData[0].phonetic) phoneticText = ipaData[0].phonetic;
+                    else if (ipaData[0].phonetics) {
+                        const p = ipaData[0].phonetics.find(p => p.text);
+                        if (p) phoneticText = p.text;
+                    }
+                }
+            } catch (e) {
+                // Bỏ qua nếu không lấy được phiên âm
+            }
+
+            // Bước 2: Lấy Nghĩa và Từ loại bằng Google Translate API
+            const transRes = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=vi&dt=t&dt=bd&q=${cleanWord}`);
+            if (!transRes.ok) throw new Error('Translation failed');
+            const data = await transRes.json();
+
+            let html = `
+                <div class="dict-header">
+                    <div class="dict-word-title">${cleanWord}</div>
+                    <button class="dict-audio-btn" onclick="playAudio('${cleanWord}')">🔊</button>
+                </div>
+            `;
+
+            if (phoneticText) {
+                html += `<div class="dict-phonetic">${phoneticText}</div>`;
+            }
+
+            const mainTranslation = data[0][0][0]; // Dịch nhanh mặc định
+            const dictData = data[1]; // Mảng chi tiết từ điển [Từ loại, [Nghĩa 1, Nghĩa 2...]]
+
+            if (dictData && dictData.length > 0) {
+                // Liệt kê theo từng từ loại (Danh từ, Động từ...)
+                dictData.forEach(posGroup => {
+                    const pos = posGroup[0]; 
+                    const meanings = posGroup[1]; 
+                    html += `<div class="dict-pos">${pos}</div>`;
+                    html += `<div class="dict-def">${meanings.join(', ')}</div>`;
+                });
+            } else if (mainTranslation) {
+                // Dự phòng dùng bản dịch thông thường nếu từ không có trong từ điển
+                html += `<div class="dict-def">${mainTranslation}</div>`;
+            } else {
+                throw new Error("Không có bản dịch");
+            }
+
+            content.innerHTML = html;
+        } catch (err) {
+            content.innerHTML = `
+                <div class="dict-header">
+                    <div class="dict-word-title">${cleanWord}</div>
+                    <button class="dict-audio-btn" onclick="playAudio('${cleanWord}')">🔊</button>
+                </div>
+                <div class="dict-error">
+                    Không tìm thấy bản dịch cho từ này. 
+                    <br><br>
+                    <a href="https://translate.google.com/?sl=en&tl=vi&text=${cleanWord}&op=translate" target="_blank" style="color:var(--blue);text-decoration:underline;">Dịch trên Google Translate</a>
+                </div>
+            `;
+        }
+    }
+
+    function closeDictionary() {
+        document.getElementById('dict-popup').classList.remove('show');
+        document.getElementById('dict-overlay').classList.remove('show');
+    }
+    // =========================================================================
+
+    window.openTab = function(tabId, btn) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.slide').forEach(s => s.classList.remove('active'));
+        currentTab = tabId;
+        document.getElementById(`${tabId}-${slideIndexes[tabId]}`).classList.add('active');
+        hideKeyboard();
+    }
+
+    window.changeSlide = function(level, dir) {
+        document.getElementById(`${level}-${slideIndexes[level]}`).classList.remove('active');
+        slideIndexes[level] += dir;
+        document.getElementById(`${level}-${slideIndexes[level]}`).classList.add('active');
+        hideKeyboard();
+    }
+
+    window.checkOptionAnswer = function(selected, correct, el, slideId) {
+        if (el.classList.contains('correct') || el.classList.contains('wrong')) return;
+        const slide = document.getElementById(slideId);
+        if (selected === correct) {
+            el.classList.add('correct');
+            slide.querySelector('.input-blank').value = selected;
+            slide.querySelector('.trans-popup-container').classList.add('show');
+            confetti({ particleCount: 100, spread: 70 });
+            updateScore(true);
+        } else {
+            el.classList.add('wrong');
+            updateScore(false);
+        }
+    }
+
+    window.openKeyboard = function(wrapper) {
+        if (activeInputWrapper) activeInputWrapper.classList.remove('active');
+        activeInputWrapper = wrapper;
+        activeInputWrapper.classList.add('active');
+        document.getElementById('virtual-keyboard').classList.add('show');
+    }
+
+    window.hideKeyboard = function() {
+        document.getElementById('virtual-keyboard').classList.remove('show');
+        if (activeInputWrapper) activeInputWrapper.classList.remove('active');
+        activeInputWrapper = null;
+    }
+
+    window.typeKey = function(key) {
+        if (!activeInputWrapper) return;
+        const input = activeInputWrapper.querySelector('input');
+        if (input.placeholder) input.placeholder = '';
+        input.value += key;
+    }
+
+    window.deleteKey = function() {
+        if (!activeInputWrapper) return;
+        const input = activeInputWrapper.querySelector('input');
+        input.value = input.value.slice(0, -1);
+    }
+
+    window.checkTypingAnswer = function() {
+        const slide = document.getElementById(`${currentTab}-${slideIndexes[currentTab]}`);
+        const wrapper = slide.querySelector('.input-wrapper');
+        if (!wrapper) return;
+        const input = wrapper.querySelector('input');
+        const userAnswer = input.value.trim().toLowerCase().replace(/[.?]/g, '');
+        const correctAnswer = wrapper.dataset.ans.toLowerCase().replace(/[.?]/g, '');
+
+        if (userAnswer === correctAnswer) {
+            wrapper.classList.remove('wrong');
+            wrapper.classList.add('correct');
+            slide.querySelector('.trans-popup-container').classList.add('show');
+            confetti({ particleCount: 150, spread: 80 });
+            updateScore(true);
+            hideKeyboard();
+        } else {
+            wrapper.classList.add('wrong');
+            setTimeout(() => wrapper.classList.remove('wrong'), 500);
+            updateScore(false);
+        }
+    }
+
+    function updateScore(isCorrect) {
+        if (isCorrect) score.correct++; else score.wrong++;
+        document.getElementById('correct-display').innerText = score.correct;
+        document.getElementById('wrong-display').innerText = score.wrong;
+    }
+
+    window.replayCurrentLevel = function() {
+        score = { correct: 0, wrong: 0 };
+        document.getElementById('correct-display').innerText = '0';
+        document.getElementById('wrong-display').innerText = '0';
+        slideIndexes[currentTab] = 0;
+        
+        // Trộn ngẫu nhiên câu hỏi của level hiện tại
+        questionsData[currentTab].sort(() => Math.random() - 0.5);
+        
+        renderSlides();
+        hideKeyboard();
+    };
+
+    window.toggleSlideTrans = function(slideId, btn) {
+        const box = document.getElementById(`trans-box-${slideId}`);
+        if (box) {
+            box.classList.toggle('show');
+            if (btn) btn.innerText = box.classList.contains('show') ? '🙈 Ẩn dịch câu' : '💡 Nhấn xem dịch câu';
+        }
+    };
+
+    renderSlides();
+</script>
+</body>
+</html>

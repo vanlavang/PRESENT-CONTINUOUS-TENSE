@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sơ Đồ Tư Duy: Thì Hiện Tại Tiếp Diễn (Present Continuous Tense)</title>
+    <style>
+        /* ================= CSS RESET & BIẾN CƠ BẢN ================= */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        :root {
+            --bg-color: #f8fbff;
+            --primary-blue: #1e5bbd;
+            --branch1-blue: #0984e3;      /* 1. Cấu trúc - Xanh dương */
+            --branch2-green: #00b894;     /* 2. Cách viết - Xanh lá */
+            --branch3-orange: #d35400;    /* 3. Cách dùng - Cam đậm */
+            --branch4-purple: #8e44ad;    /* 4. Dấu hiệu nhận biết - Tím */
+            --branch5-teal: #0097a7;      /* 5. Ví dụ - Xanh mòng két */
+            --branch6-pink: #c0392b;      /* 6. Lưu ý quan trọng - Đỏ */
+            --text-dark: #222;
+        }
+
+        /* KHÓA CUỘN MÀN HÌNH - ÉP VỪA 1 TRANG */
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            overflow: hidden; 
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ================= TOOLBAR CHỨC NĂNG ================= */
+        .toolbar {
+            background: #fff;
+            padding: 0.8vh 1.5vw;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.8vw;
+            z-index: 10000;
+            position: relative;
+            min-height: 5.5vh;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 0.7vh 1.2vw;
+            border: 0.2vh solid var(--primary-blue);
+            background: #fff;
+            color: var(--primary-blue);
+            border-radius: 2vh;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.25s;
+            font-size: clamp(13px, 1.8vh, 20px);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn:hover, .btn.active { background: var(--primary-blue); color: #fff; }
+        .btn-draw { border-color: #f26522; color: #f26522; }
+        .btn-draw:hover, .btn-draw.active { background: #f26522; color: #fff; }
+        .btn-step { border-color: #27ae60; color: #27ae60; }
+        .btn-step:hover, .btn-step.active { background: #27ae60; color: #fff; }
+
+        /* ================= CỤM LIÊN KẾT 4 BÀI DẠY (01 -> 04) ================= */
+        .nav-lesson-group {
+            display: inline-flex;
+            align-items: center;
+            background: #eef2f7;
+            padding: 0.3vh 0.4vw;
+            border-radius: 2vh;
+            gap: 0.3vw;
+            border: 1px solid #cbd5e1;
+        }
+
+        .nav-lesson-btn {
+            text-decoration: none;
+            padding: 0.5vh 0.8vw;
+            border-radius: 1.6vh;
+            font-size: clamp(12px, 1.6vh, 18px);
+            font-weight: 700;
+            color: #475569;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .nav-lesson-btn:hover {
+            background: #e2e8f0;
+            color: #0f172a;
+        }
+
+        .nav-lesson-btn.active {
+            background: var(--primary-blue);
+            color: #fff;
+            box-shadow: 0 2px 6px rgba(30, 91, 189, 0.3);
+        }
+
+        .nav-prev-btn, .nav-next-btn {
+            text-decoration: none;
+            padding: 0.5vh 0.7vw;
+            border-radius: 1.6vh;
+            font-size: clamp(12px, 1.6vh, 18px);
+            font-weight: 800;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .nav-prev-btn {
+            background: #fff;
+            color: #64748b;
+            border: 1px solid #cbd5e1;
+        }
+        .nav-prev-btn:hover {
+            background: #64748b;
+            color: #fff;
+        }
+
+        .nav-next-btn {
+            background: #22c55e;
+            color: #fff;
+            box-shadow: 0 2px 6px rgba(34, 197, 94, 0.3);
+        }
+        .nav-next-btn:hover {
+            background: #16a34a;
+            transform: translateY(-1px);
+        }
+
+        .link-open-lesson {
+            background: #fff;
+            border: 1px solid #93c5fd;
+            color: #1d4ed8;
+            text-decoration: none;
+            font-size: clamp(11px, 1.45vh, 16px);
+            font-weight: 700;
+            padding: 0.25vh 0.6vw;
+            border-radius: 0.8vh;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+        }
+        .link-open-lesson:hover {
+            background: #1d4ed8;
+            color: #fff;
+            border-color: #1d4ed8;
+            transform: translateY(-1px);
+            box-shadow: 0 3px 8px rgba(29, 78, 216, 0.25);
+        }
+
+        /* ================= BỐ CỤC MINDMAP (CHỮ THẬP) ================= */
+        .mindmap-wrapper {
+            flex-grow: 1;
+            position: relative;
+            padding: 1vh 1.2vw;
+            height: 94.5vh; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .mindmap-container {
+            display: grid;
+            grid-template-columns: 1.05fr minmax(320px, 1.2fr) 1.05fr;
+            grid-template-rows: auto auto 1fr;
+            gap: 1.2vh 1.8vw;
+            width: 100%;
+            height: 100%;
+            position: relative;
+            cursor: default;
+        }
+
+        /* LỚP SVG ĐỂ VẼ ĐƯỜNG KẺ */
+        #connections {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1; 
+            pointer-events: none;
+        }
+
+        /* Phân bổ Grid */
+        .left-col { 
+            grid-column: 1; 
+            grid-row: 1 / 4; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 1.2vh; 
+            justify-content: center; 
+            z-index: 2; 
+            position: relative;
+        }
+        
+        .right-col { 
+            grid-column: 3; 
+            grid-row: 1 / 4; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 1.2vh; 
+            justify-content: center; 
+            z-index: 2; 
+            position: relative;
+        }
+        
+        .top-col { 
+            grid-column: 2; 
+            grid-row: 1; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: flex-end; 
+            align-items: center; 
+            z-index: 2; 
+            position: relative;
+        }
+        
+        .center-node { 
+            grid-column: 2; 
+            grid-row: 2; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            z-index: 3; 
+            position: relative; 
+            margin: 0.8vh 0;
+        }
+        
+        .bottom-col { 
+            grid-column: 2; 
+            grid-row: 3; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: flex-start; 
+            align-items: center; 
+            z-index: 2; 
+            position: relative;
+        }
+
+        /* Khối Box dùng chung */
+        .box {
+            background: #fff; 
+            border-radius: 1.2vh; 
+            padding: 1vh 1.2vw;
+            box-shadow: 0 0.4vh 1.2vh rgba(0,0,0,0.08); 
+            position: relative; 
+            border-left: 0.6vh solid #ccc;
+            font-size: clamp(14px, 1.8vh, 22px);
+            font-weight: 500; 
+            width: 100%;
+        }
+        
+        .box-header {
+            color: #fff; 
+            padding: 0.5vh 1vw; 
+            border-radius: 1.5vh; 
+            display: inline-flex; 
+            align-items: center; 
+            gap: 0.5vw;
+            font-weight: 700; 
+            margin-bottom: 0.7vh; 
+            align-self: flex-start;
+            font-size: clamp(15px, 2.1vh, 24px);
+            letter-spacing: 0.3px;
+        }
+        
+        .box-header img {
+            height: 2.2vh;
+            min-height: 18px;
+            object-fit: contain;
+            filter: drop-shadow(0 0.1vh 0.2vh rgba(0,0,0,0.2));
+        }
+
+        /* Khối Trung Tâm */
+        .center-box {
+            border: 0.45vh solid var(--primary-blue); 
+            border-radius: 2vh; 
+            padding: 1.2vh 1.8vw;
+            text-align: center; 
+            background: #fff; 
+            box-shadow: 0 0.8vh 2vh rgba(30, 91, 189, 0.18);
+            max-width: 95%;
+            transition: transform 0.3s ease;
+        }
+        .center-box:hover { transform: scale(1.02); }
+        .center-box h1 { color: var(--primary-blue); font-size: clamp(20px, 3.2vh, 36px); line-height: 1.2; font-weight: 800;}
+        .center-box .sub-title { color: var(--primary-blue); font-size: clamp(14px, 2.1vh, 24px); font-weight: 700; margin-top: 0.3vh; }
+        .center-box img.main-icon { width: 6.5vh; min-width: 42px; margin-bottom: 0.4vh; filter: drop-shadow(0 0.4vh 0.5vh rgba(0,0,0,0.12)); }
+
+        /* ================= TỪNG NHÁNH SƠ ĐỒ ================= */
+        
+        /* Nhánh 1: Cấu trúc */
+        .branch-1 { border-left-color: var(--branch1-blue); }
+        .branch-1 .box-header { background: var(--branch1-blue); }
+        .branch-1 .formula-box {
+            background: #f0f7ff;
+            border-radius: 0.8vh;
+            padding: 0.6vh 0.8vw;
+            margin-bottom: 0.6vh;
+            border-left: 0.4vh solid var(--branch1-blue);
+        }
+        .formula-row {
+            display: flex;
+            align-items: center;
+            gap: 0.4vw;
+            margin-bottom: 0.3vh;
+            font-size: clamp(13px, 1.7vh, 20px);
+        }
+        .formula-tag {
+            display: inline-block;
+            font-weight: 800;
+            padding: 0.2vh 0.5vw;
+            border-radius: 0.5vh;
+            font-size: 0.9em;
+        }
+        .formula-pos { background: #dbeafe; color: #1e40af; }
+        .formula-neg { background: #fee2e2; color: #991b1b; }
+        .formula-que { background: #fef3c7; color: #92400e; }
+        .formula-code { font-weight: 700; color: #1e293b; }
+        
+        .subj-group {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.4vw;
+            margin-top: 0.5vh;
+        }
+        .subj-card {
+            background: #fff;
+            border: 1px solid #bfdbfe;
+            border-radius: 0.6vh;
+            padding: 0.4vh 0.4vw;
+            text-align: center;
+            font-size: clamp(12px, 1.55vh, 18px);
+        }
+        .subj-card b { color: #1e40af; display: block; font-size: 1.05em; }
+        .subj-card .be-val { color: #dc2626; font-weight: 800; }
+
+        /* Nhánh 2: Cách viết */
+        .branch-2 { border-left-color: var(--branch2-green); }
+        .branch-2 .box-header { background: var(--branch2-green); }
+        .branch-2 .sub-box { 
+            border: 0.15vh solid #a7f3d0; 
+            background: #f0fdf4;
+            border-radius: 0.8vh; 
+            padding: 0.5vh 0.8vw; 
+            margin-bottom: 0.5vh; 
+        }
+        .branch-2 .sub-box-title { color: #047857; font-weight: 700; font-size: clamp(13px, 1.7vh, 20px); margin-bottom: 0.2vh;}
+
+        /* Nhánh 3: Cách dùng */
+        .branch-3 { border-left-color: var(--branch3-orange); }
+        .branch-3 .box-header { background: var(--branch3-orange); }
+        .branch-3 .sub-box { 
+            border: 0.15vh solid #fed7aa; 
+            background: #fffaf5;
+            border-radius: 0.8vh; 
+            padding: 0.5vh 0.8vw; 
+            margin-bottom: 0.5vh; 
+        }
+        .branch-3 .sub-box-title { color: #c2410c; font-weight: 700; font-size: clamp(13px, 1.7vh, 20px); margin-bottom: 0.2vh;}
+
+        /* Nhánh 4: Dấu hiệu nhận biết (Top) */
+        .branch-4 { 
+            border-left-color: var(--branch4-purple); 
+            width: 98%; 
+            background: #faf5ff;
+            padding: 0.6vh 1vw;
+        }
+        .branch-4 .box-header { background: var(--branch4-purple); margin-bottom: 0.3vh; }
+        .signs-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35vh;
+            margin-top: 0.2vh;
+        }
+        .sign-row-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5vw;
+            flex-wrap: wrap;
+            background: rgba(255, 255, 255, 0.75);
+            border-radius: 0.6vh;
+            padding: 0.25vh 0.6vw;
+            border-left: 0.35vh solid var(--branch4-purple);
+        }
+        .sign-group-label {
+            font-size: clamp(11px, 1.4vh, 16px);
+            font-weight: 800;
+            color: #6b21a8;
+            white-space: nowrap;
+        }
+        .sign-tags-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.3vw;
+            flex: 1;
+            align-items: center;
+        }
+        .sign-tag {
+            background: #fff;
+            border: 1px solid #d8b4fe;
+            border-radius: 0.6vh;
+            padding: 0.2vh 0.45vw;
+            box-shadow: 0 0.15vh 0.3vh rgba(142, 68, 173, 0.08);
+            font-size: clamp(11px, 1.45vh, 16.5px);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25vw;
+            transition: all 0.2s ease;
+        }
+        .sign-tag:hover {
+            transform: translateY(-1px);
+            border-color: #8e44ad;
+            box-shadow: 0 0.3vh 0.8vh rgba(142, 68, 173, 0.2);
+            background: #fdf4ff;
+        }
+        .sign-tag b {
+            color: #6b21a8;
+            font-weight: 700;
+        }
+
+        /* Nhánh 5: Ví dụ */
+        .branch-5 { border-left-color: var(--branch5-teal); }
+        .branch-5 .box-header { background: var(--branch5-teal); }
+        .branch-5 ul { list-style: none; padding-left: 0; }
+        .branch-5 ul li { 
+            border-left: 0.3vh solid var(--branch5-teal); 
+            background: #f0fdfa;
+            border-radius: 0.6vh; 
+            padding: 0.4vh 0.7vw; 
+            margin-bottom: 0.45vh; 
+            font-size: clamp(13px, 1.65vh, 19px);
+        }
+        .branch-5 .ex-type {
+            font-size: 0.8em;
+            text-transform: uppercase;
+            font-weight: 800;
+            color: #0f766e;
+            letter-spacing: 0.5px;
+            display: block;
+            margin-bottom: 0.1vh;
+        }
+
+        /* Nhánh 6: Lưu ý quan trọng (Bottom) */
+        .branch-6 { 
+            border-left-color: var(--branch6-pink); 
+            width: 96%; 
+            background: #fff5f5;
+            padding: 0.8vh 1.2vw;
+        }
+        .branch-6 .box-header { background: var(--branch6-pink); }
+        .branch-6 ul { padding-left: 1.2vw; }
+        .branch-6 ul li { 
+            color: #333; 
+            margin-bottom: 0.4vh;
+            font-size: clamp(13px, 1.7vh, 20px);
+            line-height: 1.35;
+        }
+        .branch-6 ul li b { color: #b91c1c; }
+
+        /* ================= HIỆU ỨNG STEP-BY-STEP ================= */
+        .step {
+            opacity: 0; 
+            transform: translateY(1.5vh) scale(0.96); 
+            transition: all 0.45s cubic-bezier(0.4, 0, 0.2, 1); 
+            visibility: hidden;
+        }
+        .step.visible {
+            opacity: 1; 
+            transform: translateY(0) scale(1); 
+            visibility: visible;
+        }
+
+        /* ================= NGÔN NGỮ & TABS (EN/VN) ================= */
+        .vn-detail { 
+            display: none; 
+            background: #eff6ff; 
+            padding: 0.4vh 0.6vw; 
+            border-radius: 0.5vh; 
+            margin-top: 0.3vh; 
+            border-left: 0.35vh solid var(--primary-blue); 
+            line-height: 1.35; 
+            font-weight: 400; 
+            font-size: clamp(12px, 1.55vh, 18px);
+        }
+        body.tab-vn .vn-detail { display: block; animation: fadeIn 0.3s ease; }
+        body.tab-en .vn-only { display: none; }
+        .vn-only { 
+            font-size: clamp(12px, 1.55vh, 18px) !important; 
+            color: #64748b; 
+            font-weight: normal; 
+            display: block;
+            margin-top: 0.15vh;
+        }
+
+        /* ================= TỪ ĐIỂN TƯƠNG TÁC ================= */
+        .clickable-word { 
+            cursor: pointer; 
+            transition: color 0.2s, background 0.2s; 
+            position: relative; 
+            display: inline-block; 
+            font-weight: 600; 
+            color: inherit;
+        }
+        .clickable-word:hover { 
+            color: var(--primary-blue); 
+            background: rgba(30, 91, 189, 0.12); 
+            border-radius: 0.3vh; 
+        }
+        .translatable-block { cursor: context-menu; border-radius: 0.6vh; transition: background 0.2s; }
+        .translatable-block:hover { background: rgba(30, 91, 189, 0.04); }
+
+        /* Modal */
+        #dict-modal, #trans-modal {
+            position: fixed; 
+            background: rgba(0,0,0,0.75); 
+            top: 0; left: 0; 
+            width: 100vw; height: 100vh;
+            display: none; 
+            justify-content: center; 
+            align-items: center; 
+            z-index: 10001;
+            backdrop-filter: blur(3px);
+        }
+        .modal-content {
+            background: #fff; 
+            padding: 2.5vh 2vw; 
+            border-radius: 1.5vh; 
+            max-width: 420px; 
+            width: 90%;
+            position: relative; 
+            box-shadow: 0 1vh 3vh rgba(0,0,0,0.3); 
+            animation: popIn 0.3s ease;
+        }
+        .modal-close { 
+            position: absolute; 
+            top: 1vh; right: 1.2vw; 
+            font-size: 3vh; 
+            cursor: pointer; 
+            color: #888; 
+            line-height: 1;
+        }
+        .modal-close:hover { color: #dc2626; }
+        .dict-word { font-size: clamp(24px, 3.2vh, 36px); color: var(--primary-blue); font-weight: bold; }
+        .dict-ipa { color: #d32f2f; font-family: 'Courier New', Courier, monospace; margin: 0.4vh 0; font-size: clamp(15px, 2vh, 22px);}
+        .dict-type { font-style: italic; color: #64748b; font-size: clamp(14px, 1.8vh, 20px);}
+        .dict-meaning { margin-top: 1vh; font-size: clamp(17px, 2.3vh, 26px); font-weight: bold; color: #1e293b; }
+        .trans-title { 
+            font-weight: bold; 
+            color: var(--branch3-orange); 
+            margin-bottom: 1vh; 
+            border-bottom: 0.2vh solid #e2e8f0; 
+            padding-bottom: 0.5vh; 
+            font-size: clamp(16px, 2.1vh, 24px);
+        }
+        .trans-text { font-size: clamp(15px, 2vh, 22px); line-height: 1.5; color: #334155; }
+
+        /* ================= CANVAS VẼ ================= */
+        #draw-canvas { 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100vw; 
+            height: 100vh; 
+            z-index: 9999; 
+            pointer-events: none; 
+            touch-action: none;
+        }
+        body.pen-active #draw-canvas { 
+            pointer-events: auto; 
+            cursor: crosshair; 
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes popIn { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    </style>
+</head>
+<body class="tab-en">
+
+    <canvas id="draw-canvas"></canvas>
+
+    <div class="toolbar">
+        <a href="../PRESENT CONTINUOUS TENSE.html" class="btn" style="text-decoration: none;">🏠 Trang chủ</a>
+        
+        <!-- Cụm điều hướng chuỗi 4 bài cấu trúc -->
+        <div class="nav-lesson-group">
+            <a href="01-Lesson.html" class="nav-lesson-btn active" title="01. Sơ đồ tổng quan bài học">01 Lesson</a>
+            <a href="02-Structure-1.html" target="_blank" class="nav-lesson-btn" title="Mở trang mới: 02. Cấu trúc Khẳng định (+)">02 Structure 1 ↗</a>
+            <a href="03-Structure-2.html" target="_blank" class="nav-lesson-btn" title="Mở trang mới: 03. Cấu trúc Phủ định (-)">03 Structure 2 ↗</a>
+            <a href="04-Structure-3.html" target="_blank" class="nav-lesson-btn" title="Mở trang mới: 04. Cấu trúc Nghi vấn (?)">04 Structure 3 ↗</a>
+            <a href="02-Structure-1.html" target="_blank" class="nav-next-btn" title="Mở trang mới: 02 Structure 1">Tiếp: 02 ↗</a>
+        </div>
+
+        <button class="btn active" id="btn-tab-en" onclick="switchTab('en')">🇬🇧 EN</button>
+        <button class="btn" id="btn-tab-vn" onclick="switchTab('vn')">🇻🇳 VN</button>
+        <button class="btn btn-step" id="btn-step" onclick="nextStep()">Tiến Trình (Step: 0/6)</button>
+        <button class="btn btn-step" onclick="showAllSteps()">Hiển Thị Tất Cả</button>
+        <button class="btn btn-draw" id="btn-draw" onclick="togglePen()">✏️ Pen : OFF</button>
+        <button class="btn btn-draw" onclick="clearInk()">🗑 Clear Ink</button>
+    </div>
+
+    <div class="mindmap-wrapper">
+        <div class="mindmap-container">
+            <!-- ĐƯỜNG KẺ SVG -->
+            <svg id="connections"></svg>
+            
+            <!-- ================= 4. DẤU HIỆU NHẬN BIẾT (TOP) ================= -->
+            <div class="top-col">
+                <div class="box branch-4 step" data-step="4" id="box-branch-4">
+                    <div class="box-header">
+                        <img src="https://cdn-icons-png.flaticon.com/512/2370/2370264.png" alt="Signs"> 
+                        4. DẤU HIỆU NHẬN BIẾT (TIME EXPRESSIONS)
+                    </div>
+                    <div class="signs-container">
+                        <!-- Nhóm 1: Ngay lúc này (7 từ) -->
+                        <div class="sign-row-group">
+                            <span class="sign-group-label">⏱️ Ngay lúc này:</span>
+                            <div class="sign-tags-list">
+                                <span class="sign-tag translatable-block" data-vn-trans="Bây giờ"><b class="eng-sentence">now</b> <span class="vn-only">(bây giờ)</span></span>
+                                <span class="sign-tag translatable-block" data-vn-trans="Ngay bây giờ"><b class="eng-sentence">right now</b> <span class="vn-only">(ngay bây giờ)</span></span>
+                                <span class="sign-tag translatable-block" data-vn-trans="Vào lúc này"><b class="eng-sentence">at the moment</b> <span class="vn-only">(lúc này)</span></span>
+                                <span class="sign-tag translatable-block" data-vn-trans="Tại thời điểm này"><b class="eng-sentence">at this moment</b> <span class="vn-only">(thời điểm này)</span></span>
+                                <span class="sign-tag translatable-block" data-vn-trans="Hiện tại"><b class="eng-sentence">at present</b> <span class="vn-only">(hiện tại)</span></span>
+                                <span class="sign-tag translatable-block" data-vn-trans="Hiện nay, hiện thời"><b class="eng-sentence">currently</b> <span class="vn-only">(hiện nay)</span></span>
+                                <span class="sign-tag translatable-block" data-vn-trans="Vào thời gian này"><b class="eng-sentence">at this time</b> <span class="vn-only">(thời gian này)</span></span>
+                            </div>
+                        </div>
+
+                        <!-- Nhóm 2: Khoảng thời gian này (6 cụm) -->
+                        <div class="sign-row-group">
+                            <span class="sign-group-label">📅 Khoảng thời gian này:</span>
+                            <div class="sign-tags-list">
+                                <span class="sign-tag translatable-block" data-vn-trans="Hôm nay"><b class="eng-sentence">today</b> <span class="vn-only">(hôm nay)</span></span>
+                                <span class="sign-tag translatable-block" data-vn-trans="Tuần này"><b class="eng-sentence">this week</b> <span class="vn-only">(tuần này)</span></span>
+                                <span class="sign-tag translatable-block" data-vn-trans="Tháng này"><b class="eng-sentence">this month</b> <span class="vn-only">(tháng này)</span></span>
+                                <span class="sign-tag translatable-block" data-vn-trans="Năm nay"><b class="eng-sentence">this year</b> <span class="vn-only">(năm nay)</span></span>
+                                <span class="sign-tag translatable-block" data-vn-trans="Học kỳ này"><b class="eng-sentence">this semester</b> <span class="vn-only">(học kỳ này)</span></span>
+                                <span class="sign-tag translatable-block" data-vn-trans="Học kỳ này / khóa này"><b class="eng-sentence">this term</b> <span class="vn-only">(kỳ này)</span></span>
+                            </div>
+                        </div>
+
+                        <!-- Nhóm 3: Dạo này / Tạm thời (3 từ) -->
+                        <div class="sign-row-group">
+                            <span class="sign-group-label">🔄 Dạo này & Tạm thời:</span>
+                            <div class="sign-tags-list">
+                                <span class="sign-tag translatable-block" data-vn-trans="Dạo này, những ngày này"><b class="eng-sentence">these days</b> <span class="vn-only">(dạo này)</span></span>
+                                <span class="sign-tag translatable-block" data-vn-trans="Tạm thời, trong thời gian này"><b class="eng-sentence">for the time being</b> <span class="vn-only">(tạm thời)</span></span>
+                                <span class="sign-tag translatable-block" data-vn-trans="Vẫn, vẫn đang diễn ra"><b class="eng-sentence">still</b> <span class="vn-only">(vẫn đang)</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= KHỐI TRUNG TÂM ================= -->
+            <div class="center-node" id="center-node">
+                <div class="center-box" id="center-box">
+                    <img class="main-icon" src="https://cdn-icons-png.flaticon.com/512/3588/3588658.png" alt="Present Continuous">
+                    <h1 class="eng-sentence">THÌ HIỆN TẠI TIẾP DIỄN</h1>
+                    <div class="sub-title eng-sentence">(PRESENT CONTINUOUS TENSE)</div>
+                </div>
+            </div>
+
+            <!-- ================= 6. LƯU Ý QUAN TRỌNG (BOTTOM) ================= -->
+            <div class="bottom-col">
+                <div class="box branch-6 step" data-step="6" id="box-branch-6">
+                    <div class="box-header">
+                        <img src="https://cdn-icons-png.flaticon.com/512/1005/1005141.png" alt="Important Notes">
+                        6. LƯU Ý QUAN TRỌNG
+                    </div>
+                    <ul class="translatable-block" data-vn-trans="Hai lưu ý cốt lõi: 1. Động từ trạng thái không chia tiếp diễn. 2. Quy tắc đảo To-be trong câu hỏi và phủ định.">
+                        <li>
+                            <b>🚫 Động từ chỉ trạng thái (Stative Verbs):</b> Không chia thì Tiếp diễn với động từ cảm xúc, nhận thức, sở hữu:<br>
+                            <span class="eng-sentence" style="font-weight: 600; color: #475569;">know, like, love, want, need, believe, understand, have (sở hữu)...</span> 
+                            <span style="color:#b91c1c;">&rarr; Dùng: <i>I know</i> (KHÔNG dùng: <i>I am knowing</i>)</span>
+                        </li>
+                        <li>
+                            <b>🔀 Đảo AM / IS / ARE:</b> Trong câu hỏi nghi vấn, luôn đảo <b>Am / Is / Are</b> lên trước chủ ngữ (<span class="eng-sentence">Are you studying? / Is she working?</span>). Trong câu phủ định, thêm <b>not</b> ngay sau to-be (<span class="eng-sentence">isn't / aren't / am not</span>).
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ================= CỘT TRÁI (1. CẤU TRÚC & 2. CÁCH VIẾT) ================= -->
+            <div class="left-col">
+                
+                <!-- 1. CẤU TRÚC -->
+                <div class="box branch-1 step" data-step="1" id="box-branch-1">
+                    <div class="box-header">
+                        <img src="https://cdn-icons-png.flaticon.com/512/8103/8103251.png" alt="Structure">
+                        1. CẤU TRÚC
+                    </div>
+                    
+                    <!-- 3 Thể: Khẳng định, Phủ định, Nghi vấn kèm liên kết bài chi tiết (Mở tab mới) -->
+                    <div class="formula-box translatable-block" data-vn-trans="Cấu trúc 3 thể: Khẳng định (+), Phủ định (-), và Nghi vấn (?) của thì Hiện tại tiếp diễn. Bấm nút Mở bài để mở tab mới dạy chi tiết từng thể.">
+                        <div class="formula-row" style="justify-content: space-between;">
+                            <div style="display: flex; align-items: center; gap: 0.4vw;">
+                                <span class="formula-tag formula-pos">(+)</span>
+                                <span class="formula-code eng-sentence">S + am / is / are + V-ing</span>
+                            </div>
+                            <a href="02-Structure-1.html" target="_blank" class="link-open-lesson" title="Mở tab mới: Dạy chi tiết 02 Structure 1 (Khẳng định)">02 Khẳng định ↗</a>
+                        </div>
+                        <div class="formula-row" style="justify-content: space-between;">
+                            <div style="display: flex; align-items: center; gap: 0.4vw;">
+                                <span class="formula-tag formula-neg">(-)</span>
+                                <span class="formula-code eng-sentence">S + am / is / are + not + V-ing</span>
+                            </div>
+                            <a href="03-Structure-2.html" target="_blank" class="link-open-lesson" title="Mở tab mới: Dạy chi tiết 03 Structure 2 (Phủ định)">03 Phủ định ↗</a>
+                        </div>
+                        <div class="formula-row" style="justify-content: space-between;">
+                            <div style="display: flex; align-items: center; gap: 0.4vw;">
+                                <span class="formula-tag formula-que">(?)</span>
+                                <span class="formula-code eng-sentence">Am / Is / Are + S + V-ing ?</span>
+                            </div>
+                            <a href="04-Structure-3.html" target="_blank" class="link-open-lesson" title="Mở tab mới: Dạy chi tiết 04 Structure 3 (Nghi vấn)">04 Nghi vấn ↗</a>
+                        </div>
+                    </div>
+
+                    <!-- Cách dùng AM/IS/ARE theo chủ ngữ -->
+                    <div class="translatable-block" data-vn-trans="Quy tắc chia to-be AM / IS / ARE theo từng nhóm chủ ngữ số ít và số nhiều.">
+                        <div style="font-size: 0.9em; font-weight: 700; color: #1e40af; margin-bottom: 0.3vh;">👤 CHIA AM / IS / ARE THEO CHỦ NGỮ:</div>
+                        <div class="subj-group">
+                            <div class="subj-card">
+                                <b>I</b>
+                                &rarr; <span class="be-val">am</span>
+                                <div style="color: #64748b; font-size: 0.85em;">('m / am not)</div>
+                            </div>
+                            <div class="subj-card">
+                                <b>He / She / It</b>
+                                &rarr; <span class="be-val">is</span>
+                                <div style="color: #64748b; font-size: 0.85em;">('s / isn't)</div>
+                            </div>
+                            <div class="subj-card">
+                                <b>You/We/They</b>
+                                &rarr; <span class="be-val">are</span>
+                                <div style="color: #64748b; font-size: 0.85em;">('re / aren't)</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. CÁCH VIẾT -->
+                <div class="box branch-2 step" data-step="2" id="box-branch-2">
+                    <div class="box-header" style="justify-content: space-between; width: 100%;">
+                        <div style="display: flex; align-items: center; gap: 0.5vw;">
+                            <img src="https://cdn-icons-png.flaticon.com/512/4154/4154105.png" alt="Writing Rules">
+                            2. CÁCH VIẾT (QUY TẮC -ING)
+                        </div>
+                        <a href="05-Adding-ing.html" target="_blank" class="link-open-lesson" style="border-color: #a7f3d0; color: #047857;" title="Mở bài luyện tập quy tắc thêm -ing (60 từ)">Luyện tập 60 từ ↗</a>
+                    </div>
+                    
+                    <div class="sub-box translatable-block" data-vn-trans="1. Thông thường: Đa số động từ chỉ cần thêm đuôi -ing.">
+                        <div class="sub-box-title">✏️ 1. THÔNG THƯỜNG: Thêm -ING</div>
+                        <div class="eng-sentence" style="padding-left: 0.4vw; color: #1e293b; font-weight: 600;">read &rarr; reading, play &rarr; playing, talk &rarr; talking</div>
+                    </div>
+                    
+                    <div class="sub-box translatable-block" data-vn-trans="2. Tận cùng là 1 chữ 'e' câm: Bỏ 'e' rồi mới thêm -ing.">
+                        <div class="sub-box-title">✂️ 2. TẬN CÙNG BẰNG -E CÂM: Bỏ -e, thêm -ING</div>
+                        <div class="eng-sentence" style="padding-left: 0.4vw; color: #1e293b; font-weight: 600;">make &rarr; making, write &rarr; writing, use &rarr; using</div>
+                    </div>
+
+                    <div class="sub-box translatable-block" data-vn-trans="3. Động từ 1 âm tiết có cấu tạo Phụ âm - Nguyên âm - Phụ âm (CVC): Gấp đôi phụ âm cuối rồi thêm -ing.">
+                        <div class="sub-box-title">🔤 3. DẠNG C-V-C: Gấp đôi phụ âm cuối, thêm -ING</div>
+                        <div class="eng-sentence" style="padding-left: 0.4vw; color: #1e293b; font-weight: 600;">run &rarr; running, swim &rarr; swimming, sit &rarr; sitting</div>
+                    </div>
+
+                    <div class="sub-box translatable-block" data-vn-trans="4. Động từ tận cùng bằng 'ie': Đổi 'ie' thành 'y' rồi thêm -ing.">
+                        <div class="sub-box-title">🔄 4. TẬN CÙNG BẰNG -IE: Đổi -ie thành -y, thêm -ING</div>
+                        <div class="eng-sentence" style="padding-left: 0.4vw; color: #1e293b; font-weight: 600;">lie &rarr; lying, die &rarr; dying, tie &rarr; tying</div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ================= CỘT PHẢI (3. CÁCH DÙNG & 5. VÍ DỤ) ================= -->
+            <div class="right-col">
+                
+                <!-- 3. CÁCH DÙNG -->
+                <div class="box branch-3 step" data-step="3" id="box-branch-3">
+                    <div class="box-header">
+                        <img src="https://cdn-icons-png.flaticon.com/512/1048/1048953.png" alt="Usage">
+                        3. CÁCH DÙNG
+                    </div>
+                    
+                    <div class="sub-box translatable-block" data-vn-trans="1. Diễn tả hành động đang diễn ra ngay tại thời điểm nói.">
+                        <div class="sub-box-title">⏱️ HÀNH ĐỘNG ĐANG DIỄN RA (TẠI THỜI ĐIỂM NÓI)</div>
+                        <div style="font-size: 0.9em; color: #475569;">Đang thực sự xảy ra ngay lúc người nói phát ngôn.</div>
+                        <span class="vn-only">(Ví dụ: Cô ấy đang đọc sách ngay bây giờ.)</span>
+                    </div>
+
+                    <div class="sub-box translatable-block" data-vn-trans="2. Diễn tả hành động đang diễn ra trong giai đoạn hiện tại (xung quanh thời điểm nói, mang tính tạm thời).">
+                        <div class="sub-box-title">🔄 HÀNH ĐỘNG TRONG GIAI ĐOẠN HIỆN TẠI</div>
+                        <div style="font-size: 0.9em; color: #475569;">Diễn ra tạm thời dạo này, tuần này (xung quanh hiện tại).</div>
+                        <span class="vn-only">(Ví dụ: Cậu ấy đang ôn thi chăm chỉ trong tuần này.)</span>
+                    </div>
+
+                    <div class="sub-box translatable-block" data-vn-trans="3. Diễn tả kế hoạch hoặc lịch trình chắc chắn đã sắp xếp trong tương lai gần.">
+                        <div class="sub-box-title">📅 KẾ HOẠCH TƯƠNG LAI ĐÃ SẮP XẾP</div>
+                        <div style="font-size: 0.9em; color: #475569;">Dự định, lịch hẹn đã có kế hoạch cố định trước.</div>
+                        <span class="vn-only">(Ví dụ: Chúng tôi sẽ tổ chức tiệc vào tối mai.)</span>
+                    </div>
+                </div>
+
+                <!-- 5. VÍ DỤ -->
+                <div class="box branch-5 step" data-step="5" id="box-branch-5">
+                    <div class="box-header">
+                        <img src="https://cdn-icons-png.flaticon.com/512/2950/2950993.png" alt="Examples">
+                        5. VÍ DỤ MINH HỌA
+                    </div>
+                    <ul>
+                        <li class="translatable-block" data-vn-trans="Minh họa Cách dùng 1 (Đang diễn ra): Cô ấy đang đọc một cuốn sách trong lớp học ngay bây giờ.">
+                            <span class="ex-type">⏱️ Đang diễn ra:</span>
+                            <span class="eng-sentence" style="font-weight: 600; color: #0f172a;">She is reading a book in the classroom now.</span>
+                            <span class="vn-only">(Cô ấy đang đọc sách trong lớp học bây giờ.)</span>
+                        </li>
+                        <li class="translatable-block" data-vn-trans="Minh họa Cách dùng 2 (Giai đoạn hiện tại): Cậu ấy đang học tập rất chăm chỉ trong tuần này.">
+                            <span class="ex-type">🔄 Giai đoạn hiện tại:</span>
+                            <span class="eng-sentence" style="font-weight: 600; color: #0f172a;">He is studying very hard this week.</span>
+                            <span class="vn-only">(Cậu ấy đang học tập rất chăm chỉ trong tuần này.)</span>
+                        </li>
+                        <li class="translatable-block" data-vn-trans="Minh họa Cách dùng 3 (Kế hoạch tương lai): Chúng tôi sẽ có một chuyến đi dã ngoại vào ngày mai.">
+                            <span class="ex-type">📅 Kế hoạch tương lai:</span>
+                            <span class="eng-sentence" style="font-weight: 600; color: #0f172a;">We are going on a trip tomorrow morning.</span>
+                            <span class="vn-only">(Chúng tôi sẽ đi dã ngoại vào sáng mai.)</span>
+                        </li>
+                        <li class="translatable-block" data-vn-trans="Minh họa Thể Nghi vấn & Phủ định: Bạn đang làm gì thế? - Tôi không chơi game, tôi đang làm bài tập.">
+                            <span class="ex-type">❓ Nghi vấn & Phủ định:</span>
+                            <span class="eng-sentence" style="font-weight: 600; color: #0f172a;">What are you doing? - I am not playing.</span>
+                            <span class="vn-only">(Bạn đang làm gì đấy? - Tôi đang không chơi.)</span>
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- MODAL TỪ ĐIỂN & DỊCH -->
+    <div id="dict-modal" onclick="closeModal(event, 'dict-modal')">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <span class="modal-close" onclick="closeModal(null, 'dict-modal')">&times;</span>
+            <div class="dict-word" id="dict-word">Word</div>
+            <div class="dict-ipa" id="dict-ipa">/ipa/</div>
+            <div class="dict-type" id="dict-type">(type)</div>
+            <div class="dict-meaning" id="dict-meaning">Meaning</div>
+            <button class="btn" style="margin-top:1.5vh; width:100%; border-radius:1vh; padding: 1vh; justify-content: center;" onclick="speakCurrentWord()">🔊 Nghe Phát Âm</button>
+        </div>
+    </div>
+    <div id="trans-modal" onclick="closeModal(event, 'trans-modal')">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <span class="modal-close" onclick="closeModal(null, 'trans-modal')">&times;</span>
+            <div class="trans-title">BẢN DỊCH CHI TIẾT</div>
+            <div class="trans-text" id="trans-text">Bản dịch...</div>
+        </div>
+    </div>
+
+    <script>
+        const vocabulary = {
+            "always": { ipa: "/ˈɔːl.weɪz/", type: "adv", vn: "luôn luôn" },
+            "usually": { ipa: "/ˈjuː.ʒu.ə.li/", type: "adv", vn: "thường xuyên" },
+            "often": { ipa: "/ˈɒf.ən/", type: "adv", vn: "thường, hay" },
+            "sometimes": { ipa: "/ˈsʌm.taɪmz/", type: "adv", vn: "thỉnh thoảng" },
+            "rarely": { ipa: "/ˈreə.li/", type: "adv", vn: "hiếm khi" },
+            "never": { ipa: "/ˈnev.ər/", type: "adv", vn: "không bao giờ" },
+            "every": { ipa: "/ˈev.ri/", type: "det", vn: "mỗi, mọi" },
+            "day": { ipa: "/deɪ/", type: "n", vn: "ngày" },
+            "week": { ipa: "/wiːk/", type: "n", vn: "tuần" },
+            "month": { ipa: "/mʌnθ/", type: "n", vn: "tháng" },
+            "year": { ipa: "/jɪər/", type: "n", vn: "năm" },
+            "in": { ipa: "/ɪn/", type: "prep", vn: "trong, vào" },
+            "the": { ipa: "/ðə/", type: "article", vn: "cái, con (mạo từ xác định)" },
+            "at": { ipa: "/æt/", type: "prep", vn: "tại, vào" },
+            "i": { ipa: "/aɪ/", type: "pron", vn: "tôi" },
+            "go": { ipa: "/ɡoʊ/", type: "v", vn: "đi" },
+            "to": { ipa: "/tuː/", type: "prep", vn: "đến, tới" },
+            "school": { ipa: "/skuːl/", type: "n", vn: "trường học" },
+            "she": { ipa: "/ʃiː/", type: "pron", vn: "cô ấy" },
+            "plays": { ipa: "/pleɪz/", type: "v", vn: "chơi" },
+            "soccer": { ipa: "/ˈsɒk.ər/", type: "n", vn: "bóng đá" },
+            "like": { ipa: "/laɪk/", type: "v", vn: "thích" },
+            "he": { ipa: "/hiː/", type: "pron", vn: "anh ấy, cậu ấy" },
+            "it": { ipa: "/ɪt/", type: "pron", vn: "nó (đại từ số ít)" },
+            "do": { ipa: "/duː/", type: "v", vn: "làm" },
+            "does": { ipa: "/dʌz/", type: "v", vn: "làm" },
+            "you": { ipa: "/juː/", type: "pron", vn: "bạn, các bạn" },
+            "we": { ipa: "/wiː/", type: "pron", vn: "chúng tôi, chúng ta" },
+            "they": { ipa: "/ðeɪ/", type: "pron", vn: "họ, chúng nó" },
+            "not": { ipa: "/nɒt/", type: "adv", vn: "không (phủ định)" },
+            "play": { ipa: "/pleɪ/", type: "v", vn: "chơi" },
+            "read": { ipa: "/riːd/", type: "v", vn: "đọc" },
+            "am": { ipa: "/æm/", type: "v", vn: "thì, là, ở (đi với I)" },
+            "is": { ipa: "/ɪz/", type: "v", vn: "thì, là, ở (đi với He/She/It)" },
+            "are": { ipa: "/ɑːr/", type: "v", vn: "thì, là, ở (đi với You/We/They)" },
+            "now": { ipa: "/naʊ/", type: "adv", vn: "bây giờ, ngay lúc này" },
+            "reading": { ipa: "/ˈriː.dɪŋ/", type: "v", vn: "đang đọc" },
+            "playing": { ipa: "/ˈpleɪ.ɪŋ/", type: "v", vn: "đang chơi" },
+            "talk": { ipa: "/tɔːk/", type: "v", vn: "nói chuyện" },
+            "talking": { ipa: "/ˈtɔː.kɪŋ/", type: "v", vn: "đang nói chuyện" },
+            "make": { ipa: "/meɪk/", type: "v", vn: "làm, chế tạo" },
+            "making": { ipa: "/ˈmeɪ.kɪŋ/", type: "v", vn: "đang làm, tạo ra" },
+            "write": { ipa: "/raɪt/", type: "v", vn: "viết" },
+            "writing": { ipa: "/ˈraɪ.tɪŋ/", type: "v", vn: "đang viết" },
+            "use": { ipa: "/juːz/", type: "v", vn: "dùng, sử dụng" },
+            "using": { ipa: "/ˈjuː.zɪŋ/", type: "v", vn: "đang sử dụng" },
+            "run": { ipa: "/rʌn/", type: "v", vn: "chạy" },
+            "running": { ipa: "/ˈrʌn.ɪŋ/", type: "v", vn: "đang chạy" },
+            "swim": { ipa: "/swɪm/", type: "v", vn: "bơi lội" },
+            "swimming": { ipa: "/ˈswɪm.ɪŋ/", type: "v", vn: "đang bơi" },
+            "sit": { ipa: "/sɪt/", type: "v", vn: "ngồi" },
+            "sitting": { ipa: "/ˈsɪt.ɪŋ/", type: "v", vn: "đang ngồi" },
+            "classroom": { ipa: "/ˈklɑːs.ruːm/", type: "n", vn: "lớp học, phòng học" },
+            "book": { ipa: "/bʊk/", type: "n", vn: "cuốn sách" },
+            "doing": { ipa: "/ˈduː.ɪŋ/", type: "v", vn: "đang làm" },
+            "what": { ipa: "/wɒt/", type: "pron", vn: "cái gì, điều gì" },
+            "eating": { ipa: "/ˈiː.tɪŋ/", type: "v", vn: "đang ăn" },
+            "breakfast": { ipa: "/ˈbrek.fəst/", type: "n", vn: "bữa ăn sáng" },
+            "study": { ipa: "/ˈstʌd.i/", type: "v", vn: "học tập, nghiên cứu" },
+            "studying": { ipa: "/ˈstʌd.i.ɪŋ/", type: "v", vn: "đang học tập" },
+            "hard": { ipa: "/hɑːd/", type: "adv", vn: "chăm chỉ, vất vả" },
+            "very": { ipa: "/ˈver.i/", type: "adv", vn: "rất" },
+            "teaching": { ipa: "/ˈtiː.tʃɪŋ/", type: "v", vn: "đang giảng dạy" },
+            "moment": { ipa: "/ˈməʊ.mənt/", type: "n", vn: "thời điểm, khoảnh khắc" },
+            "going": { ipa: "/ˈɡəʊ.ɪŋ/", type: "v", vn: "đang đi, sẽ đi" },
+            "trip": { ipa: "/trɪp/", type: "n", vn: "chuyến đi, chuyến du ngoạn" },
+            "tomorrow": { ipa: "/təˈmɒr.əʊ/", type: "adv", vn: "ngày mai" },
+            "morning": { ipa: "/ˈmɔː.nɪŋ/", type: "n", vn: "buổi sáng" },
+            "today": { ipa: "/təˈdeɪ/", type: "adv", vn: "hôm nay" },
+            "this": { ipa: "/ðɪs/", type: "det", vn: "này (chỉ định từ)" },
+            "these": { ipa: "/ðiːz/", type: "det", vn: "những... này" },
+            "days": { ipa: "/deɪz/", type: "n", vn: "những ngày, dạo này" },
+            "know": { ipa: "/nəʊ/", type: "v", vn: "biết, nhận biết" },
+            "love": { ipa: "/lʌv/", type: "v", vn: "yêu thương" },
+            "have": { ipa: "/hæv/", type: "v", vn: "có, sở hữu" },
+            "want": { ipa: "/wɒnt/", type: "v", vn: "muốn" },
+            "need": { ipa: "/niːd/", type: "v", vn: "cần thiết" },
+            "believe": { ipa: "/bɪˈliːv/", type: "v", vn: "tin tưởng" },
+            "understand": { ipa: "/ˌʌn.dəˈstænd/", type: "v", vn: "thấu hiểu" },
+            "working": { ipa: "/ˈwɜː.kɪŋ/", type: "v", vn: "đang làm việc" },
+            "listening": { ipa: "/ˈlɪs.nɪŋ/", type: "v", vn: "đang lắng nghe" },
+            "music": { ipa: "/ˈmjuː.zɪk/", type: "n", vn: "âm nhạc" },
+            "lie": { ipa: "/laɪ/", type: "v", vn: "nằm; nói dối" },
+            "lying": { ipa: "/ˈlaɪ.ɪŋ/", type: "v", vn: "đang nằm; đang nói dối" },
+            "die": { ipa: "/daɪ/", type: "v", vn: "chết, qua đời" },
+            "dying": { ipa: "/ˈdaɪ.ɪŋ/", type: "v", vn: "đang hấp hối" },
+            "tie": { ipa: "/taɪ/", type: "v", vn: "thắt, buộc (dây)" },
+            "tying": { ipa: "/ˈtaɪ.ɪŋ/", type: "v", vn: "đang thắt, đang buộc" },
+            "right": { ipa: "/raɪt/", type: "adv", vn: "ngay, chính xác (right now)" },
+            "present": { ipa: "/ˈprez.ənt/", type: "n/adj", vn: "hiện tại (at present)" },
+            "currently": { ipa: "/ˈkʌr.ənt.li/", type: "adv", vn: "hiện nay, hiện thời" },
+            "time": { ipa: "/taɪm/", type: "n", vn: "thời gian, lúc (at this time)" },
+            "being": { ipa: "/ˈbiː.ɪŋ/", type: "n", vn: "thời gian tạm thời (for the time being)" },
+            "for": { ipa: "/fɔːr/", type: "prep", vn: "trong, cho (for the time being)" },
+            "semester": { ipa: "/sɪˈmes.tər/", type: "n", vn: "học kỳ (this semester)" },
+            "term": { ipa: "/tɜːm/", type: "n", vn: "học kỳ, khóa học (this term)" },
+            "still": { ipa: "/stɪl/", type: "adv", vn: "vẫn, vẫn còn đang" }
+        };
+
+        let currentWordForSpeech = "";
+
+        // Wrap words to enable dictionary click
+        document.querySelectorAll('.eng-sentence').forEach(el => {
+            const htmlContent = el.innerHTML;
+            const words = htmlContent.split(/([ \n\t.,?()/&;+→\-]+)/);
+            let newHtml = "";
+            words.forEach(word => {
+                if (/[a-zA-Z]+/.test(word) && !word.includes('<') && !word.includes('>') && !word.startsWith('&')) {
+                    newHtml += `<span class="clickable-word" onclick="lookupWord('${word.toLowerCase().replace(/[^a-z]/g, '')}')">${word}</span>`;
+                } else {
+                    newHtml += word;
+                }
+            });
+            el.innerHTML = newHtml;
+        });
+
+        // Dictionary lookup
+        function lookupWord(wordStr) {
+            if (document.body.classList.contains('pen-active')) return;
+            const cleanWord = wordStr.trim();
+            if(!cleanWord) return;
+            currentWordForSpeech = cleanWord;
+            const wordData = vocabulary[cleanWord];
+            document.getElementById('dict-word').innerText = cleanWord;
+            if (wordData) {
+                document.getElementById('dict-ipa').innerText = wordData.ipa;
+                document.getElementById('dict-type').innerText = "(" + wordData.type + ")";
+                document.getElementById('dict-meaning').innerText = wordData.vn;
+            } else {
+                document.getElementById('dict-ipa').innerText = "/.../";
+                document.getElementById('dict-type').innerText = "(Vocabulary)";
+                document.getElementById('dict-meaning').innerText = "Vui lòng xem qua ngữ cảnh câu.";
+            }
+            document.getElementById('dict-modal').style.display = 'flex';
+        }
+
+        // Speech
+        function speakCurrentWord() {
+            if ('speechSynthesis' in window && currentWordForSpeech !== "") {
+                const utterance = new SpeechSynthesisUtterance(currentWordForSpeech);
+                utterance.lang = 'en-US';
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert("Trình duyệt không hỗ trợ phát âm.");
+            }
+        }
+
+        // Translation
+        document.querySelectorAll('.translatable-block').forEach(el => {
+            el.addEventListener('contextmenu', function(e) {
+                if (document.body.classList.contains('pen-active')) return;
+                e.preventDefault();
+                const transText = this.getAttribute('data-vn-trans');
+                if(transText) {
+                    document.getElementById('trans-text').innerText = transText;
+                    document.getElementById('trans-modal').style.display = 'flex';
+                }
+            });
+        });
+
+        document.body.addEventListener('contextmenu', function(e) {
+            if(!e.target.closest('.translatable-block') && !document.body.classList.contains('pen-active')){
+               e.preventDefault();
+            }
+        });
+
+        function closeModal(e, modalId) {
+            if(e) e.stopPropagation();
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Tabs
+        function switchTab(tab) {
+            if(tab === 'en') {
+                document.body.classList.remove('tab-vn'); 
+                document.body.classList.add('tab-en');
+                document.getElementById('btn-tab-en').classList.add('active'); 
+                document.getElementById('btn-tab-vn').classList.remove('active');
+            } else {
+                document.body.classList.remove('tab-en'); 
+                document.body.classList.add('tab-vn');
+                document.getElementById('btn-tab-vn').classList.add('active'); 
+                document.getElementById('btn-tab-en').classList.remove('active');
+            }
+            setTimeout(drawConnections, 50);
+        }
+
+        // ================= VẼ ĐƯỜNG NỐI CHỮ THẬP =================
+        const branchesConfig = [
+            { id: 'box-branch-1', color: 'var(--branch1-blue)', step: 1 },
+            { id: 'box-branch-2', color: 'var(--branch2-green)', step: 2 },
+            { id: 'box-branch-3', color: 'var(--branch3-orange)', step: 3 },
+            { id: 'box-branch-4', color: 'var(--branch4-purple)', step: 4 },
+            { id: 'box-branch-5', color: 'var(--branch5-teal)', step: 5 },
+            { id: 'box-branch-6', color: 'var(--branch6-pink)', step: 6 }
+        ];
+
+        function drawConnections() {
+            const svg = document.getElementById('connections');
+            svg.innerHTML = ''; 
+            const container = document.querySelector('.mindmap-container').getBoundingClientRect();
+            const center = document.getElementById('center-box').getBoundingClientRect();
+            
+            branchesConfig.forEach(branch => {
+                const targetBox = document.getElementById(branch.id);
+                if(!targetBox) return;
+                
+                const targetRect = targetBox.getBoundingClientRect();
+                
+                let startX, startY, tx, ty, cx1, cy1, cx2, cy2;
+
+                if (targetRect.right < center.left) { 
+                    // Nhánh bên trái
+                    startX = center.left - container.left;
+                    startY = center.top + center.height/2 - container.top;
+                    tx = targetRect.right - container.left;
+                    ty = targetRect.top + targetRect.height/2 - container.top;
+                    cx1 = (startX + tx) / 2; cy1 = startY;
+                    cx2 = (startX + tx) / 2; cy2 = ty;
+                } 
+                else if (targetRect.left > center.right) { 
+                    // Nhánh bên phải
+                    startX = center.right - container.left;
+                    startY = center.top + center.height/2 - container.top;
+                    tx = targetRect.left - container.left;
+                    ty = targetRect.top + targetRect.height/2 - container.top;
+                    cx1 = (startX + tx) / 2; cy1 = startY;
+                    cx2 = (startX + tx) / 2; cy2 = ty;
+                } 
+                else if (targetRect.bottom < center.top + center.height/2) { 
+                    // Nhánh phía trên (Dấu hiệu)
+                    startX = center.left + center.width/2 - container.left;
+                    startY = center.top - container.top;
+                    tx = targetRect.left + targetRect.width/2 - container.left;
+                    ty = targetRect.bottom - container.top;
+                    cx1 = startX; cy1 = (startY + ty) / 2;
+                    cx2 = tx; cy2 = (startY + ty) / 2;
+                } 
+                else { 
+                    // Nhánh phía dưới (Lưu ý)
+                    startX = center.left + center.width/2 - container.left;
+                    startY = center.bottom - container.top;
+                    tx = targetRect.left + targetRect.width/2 - container.left;
+                    ty = targetRect.top - container.top;
+                    cx1 = startX; cy1 = (startY + ty) / 2;
+                    cx2 = tx; cy2 = (startY + ty) / 2;
+                }
+
+                let strokeColor = branch.color;
+                if(branch.color.includes('var')) {
+                    const varName = branch.color.match(/var\(([^)]+)\)/)[1];
+                    strokeColor = getComputedStyle(document.documentElement).getPropertyValue(varName).trim() || '#333';
+                }
+
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                const d = `M ${startX} ${startY} C ${cx1} ${cy1}, ${cx2} ${cy2}, ${tx} ${ty}`;
+                
+                path.setAttribute('d', d);
+                path.setAttribute('stroke', strokeColor);
+                path.setAttribute('stroke-width', '3.5');
+                path.setAttribute('fill', 'none');
+                path.setAttribute('stroke-linecap', 'round');
+                
+                const stepRequired = branch.step;
+                path.style.opacity = (currentStep >= stepRequired) ? '1' : '0';
+                path.style.transition = 'opacity 0.5s ease';
+                path.setAttribute('data-target-step', stepRequired);
+
+                svg.appendChild(path);
+            });
+        }
+
+        // ================= STEPS LOGIC (1 -> 6) =================
+        let currentStep = 0;
+        const totalSteps = 6;
+        const stepElements = document.querySelectorAll('.step');
+
+        function updateStepUI() {
+            document.getElementById('btn-step').innerText = `Tiến Trình (Step: ${currentStep}/${totalSteps})`;
+            
+            stepElements.forEach(el => {
+                const s = parseInt(el.getAttribute('data-step'));
+                if (s <= currentStep) {
+                    el.classList.add('visible');
+                } else {
+                    el.classList.remove('visible');
+                }
+            });
+
+            document.querySelectorAll('#connections path').forEach(path => {
+                const s = parseInt(path.getAttribute('data-target-step'));
+                path.style.opacity = (s <= currentStep) ? '1' : '0';
+            });
+        }
+
+        function nextStep() {
+            if (currentStep < totalSteps) {
+                currentStep++;
+                updateStepUI();
+            }
+        }
+        
+        function prevStep() {
+            if (currentStep > 0) {
+                currentStep--;
+                updateStepUI();
+            }
+        }
+
+        function showAllSteps() {
+            currentStep = totalSteps;
+            updateStepUI();
+        }
+
+        window.addEventListener('load', () => {
+            drawConnections();
+            updateStepUI();
+        });
+
+        // ================= SỰ KIỆN CLICK TOÀN MÀN HÌNH ĐỂ TIẾP TỤC =================
+        document.addEventListener('click', function(e) {
+            if (isPenActive) return;
+            if (e.target.closest('.toolbar') || 
+                e.target.closest('.modal-content') || 
+                e.target.closest('.clickable-word') ||
+                e.target.closest('.link-open-lesson') ||
+                e.target.closest('.modal-close')) {
+                return;
+            }
+            nextStep();
+        });
+
+        // ================= HỆ THỐNG PEN =================
+        const canvas = document.getElementById('draw-canvas');
+        const ctx = canvas.getContext('2d', { desynchronized: true });
+
+        const PEN_COLOR = '#ea580c';
+        const PEN_SIZE = 4;
+        
+        let isPenActive = false;
+        let isDrawing = false;
+        let lastX = 0;
+        let lastY = 0;
+
+        function initContext() {
+            ctx.strokeStyle = PEN_COLOR;
+            ctx.lineWidth = PEN_SIZE;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+        }
+
+        function togglePen() {
+            isPenActive = !isPenActive;
+            const btn = document.getElementById('btn-draw');
+            if (isPenActive) {
+                document.body.classList.add('pen-active');
+                btn.classList.add('active');
+                btn.innerText = "✏️ Pen : ON";
+            } else {
+                document.body.classList.remove('pen-active');
+                btn.classList.remove('active');
+                btn.innerText = "✏️ Pen : OFF";
+            }
+        }
+
+        function clearInk() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function resizeCanvas() { 
+            const tempCanvas = document.createElement('canvas');
+            tempCanvas.width = canvas.width || window.innerWidth;
+            tempCanvas.height = canvas.height || window.innerHeight;
+            tempCanvas.getContext('2d').drawImage(canvas, 0, 0);
+
+            canvas.width = window.innerWidth; 
+            canvas.height = window.innerHeight; 
+
+            initContext();
+            ctx.drawImage(tempCanvas, 0, 0);
+            drawConnections(); 
+        }
+        window.addEventListener('resize', resizeCanvas); 
+        resizeCanvas();
+
+        function startDraw(e) {
+            if (!isPenActive) return;
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
+            
+            e.preventDefault(); 
+            isDrawing = true;
+            lastX = e.clientX;
+            lastY = e.clientY;
+            
+            ctx.beginPath();
+            ctx.moveTo(lastX, lastY);
+            ctx.lineTo(lastX, lastY); 
+            ctx.stroke();
+        }
+
+        function draw(e) {
+            if (!isPenActive || !isDrawing) return;
+            e.preventDefault();
+
+            ctx.lineTo(e.clientX, e.clientY);
+            ctx.stroke();
+            
+            lastX = e.clientX;
+            lastY = e.clientY;
+        }
+
+        function stopDraw(e) {
+            if (!isDrawing) return;
+            isDrawing = false;
+            ctx.closePath();
+        }
+
+        canvas.addEventListener('pointerdown', startDraw);
+        canvas.addEventListener('pointermove', draw);
+        canvas.addEventListener('pointerup', stopDraw);
+        canvas.addEventListener('pointercancel', stopDraw);
+        canvas.addEventListener('pointerout', stopDraw);
+
+        document.addEventListener('keydown', function(e) {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+            if (e.key === 'p' || e.key === 'P') {
+                togglePen();
+                return;
+            }
+
+            if (e.key === 'Escape') {
+                if (isPenActive) togglePen();
+                return;
+            }
+
+            if (['PageDown', 'ArrowRight', 'ArrowDown', ' ', 'Enter'].includes(e.key)) {
+                e.preventDefault(); 
+                nextStep();
+            } 
+            else if (['PageUp', 'ArrowLeft', 'ArrowUp'].includes(e.key)) {
+                e.preventDefault();
+                prevStep();
+            }
+        });
+    </script>
+</body>
+</html>

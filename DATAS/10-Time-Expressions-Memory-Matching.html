@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>03 Vocabulary Memory Matching - Time Expressions</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    @font-face {
+      font-family: 'UTM Avo';
+      src: url('fonts/UTM Avo.ttf') format('truetype');
+    }
+
+    :root {
+      --primary: #4e73df;
+      --secondary: #1cc88a;
+      --accent: #f6c23e;
+      --danger: #e74a3b;
+      --dark: #5a5c69;
+      --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Nunito', 'UTM Avo', sans-serif;
+      user-select: none;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      background-attachment: fixed;
+      text-align: center;
+      padding-top: 100px; 
+      padding-bottom: 50px;
+      overflow-x: hidden;
+      min-height: 100vh;
+      color: var(--dark);
+    }
+
+    /* Canvas Layer cho tính năng Pen */
+    #penCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 500;
+      pointer-events: none;
+    }
+    #penCanvas.active {
+      pointer-events: auto;
+      cursor: crosshair;
+    }
+
+    /* Thanh ngang Glassmorphism (Top Info Bar) */
+    #topInfoBar {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 12px 25px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--dark);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      position: fixed;
+      top: 0; 
+      left: 0; 
+      right: 0;
+      z-index: 998;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+
+    .info-badge {
+      background: #edf2f9;
+      padding: 8px 16px;
+      border-radius: 20px;
+      color: var(--primary);
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+    }
+
+    .tool-btn, .part-btn {
+      padding: 8px 18px;
+      border-radius: 25px;
+      border: none;
+      background: #fff;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--dark);
+      box-shadow: 0 4px 6px rgba(0,0,0,0.06);
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    
+    .tool-btn:hover, .part-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+    }
+
+    .tool-btn.active {
+      background: var(--dark); 
+      color: #fff;
+    }
+
+    .part-btn.active { 
+      background: var(--primary); 
+      color: #fff; 
+      box-shadow: 0 6px 15px rgba(78, 115, 223, 0.4);
+    }
+
+    .divider {
+      width: 2px;
+      height: 30px;
+      background: rgba(0,0,0,0.1);
+      border-radius: 2px;
+    }
+
+    .content {
+      max-width: 1100px; 
+      margin: 0px auto;
+      background: rgba(255, 255, 255, 0.5);
+      backdrop-filter: blur(10px);
+      padding: 30px;
+      border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+      position: relative;
+      z-index: 10;
+    }
+
+    .game-board {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 18px;
+    }
+
+    /* Thẻ bài phong cách Tiles 3D */
+    .card {
+      height: 110px;
+      background-color: #ffffff;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      padding: 12px;
+      text-align: center;
+      box-shadow: 0 6px 0px rgba(0,0,0,0.05);
+      border: 2px solid transparent;
+      position: relative;
+      top: 0;
+    }
+
+    .card:hover { 
+      transform: translateY(-4px); 
+      box-shadow: 0 10px 0px rgba(0,0,0,0.05);
+    }
+
+    .card:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0px rgba(0,0,0,0.05);
+    }
+
+    /* Phân biệt màu sắc nhẹ nhàng */
+    .card.en { color: #2e59d9; border-bottom: 5px solid #4e73df; }
+    .card.vi { color: #13855f; border-bottom: 5px solid #1cc88a; }
+
+    /* Trạng thái được chọn */
+    .card.selected { 
+      border-color: var(--accent); 
+      background-color: #fff9e6; 
+      border-bottom-width: 5px;
+      border-bottom-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    /* Trạng thái đúng/sai */
+    .card.correct { 
+      opacity: 0; 
+      pointer-events: none; 
+      transform: scale(0.5) translateY(20px); 
+      transition: 0.5s ease-out; 
+    }
+    
+    .card.wrong {
+      animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+      background-color: #fde8e8;
+      border-color: var(--danger);
+      border-bottom-color: var(--danger);
+    }
+
+    @keyframes shake {
+      10%, 90% { transform: translateX(-2px); }
+      20%, 80% { transform: translateX(4px); }
+      30%, 50%, 70% { transform: translateX(-6px); }
+      40%, 60% { transform: translateX(6px); }
+    }
+
+    /* Toast Notice hiện đại */
+    #bottomNotice {
+      position: fixed;
+      bottom: 40px; 
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      padding: 15px 35px;
+      color: white;
+      font-size: 20px;
+      font-weight: 800;
+      border-radius: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1001;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      opacity: 0;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    #bottomNotice.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    @media (max-width: 768px) {
+      .game-board { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+      .card { height: 95px; font-size: 16px; }
+      #topInfoBar { padding: 10px; gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="penCanvas"></canvas>
+
+  <div id="topInfoBar">
+    <div class="info-badge" id="score" style="color:#27ae60; font-weight:800;">✔ Đúng: 0 / 12</div>
+    <div class="info-badge" id="wrong" style="color:#e74c3c; font-weight:800;">✖ Sai: 0</div>
+    <div class="info-badge" id="timer">Time: 0s</div>
+    <button class="tool-btn" onclick="replayGame()" title="Chơi lại và xáo trộn các thẻ bài" style="background:#27ae60; color:white; font-weight:800;">🔄 Replay</button>
+    
+    <div class="divider"></div>
+    
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;">
+        <button class="part-btn active" id="btnPart1" onclick="loadPart(1)">P.1 (Hiện tại)</button>
+        <button class="part-btn" id="btnPart2" onclick="loadPart(2)">P.2 (Quá khứ)</button>
+        <button class="part-btn" id="btnPart3" onclick="loadPart(3)">P.3 (Tiếp diễn)</button>
+    </div>
+
+    <div class="divider"></div>
+
+    <div style="display: flex; gap: 8px; justify-content: center; align-items: center;">
+        <a href="../PRESENT CONTINUOUS TENSE.html" class="tool-btn" style="text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">🏠 Home</a>
+        <button id="musicBtn" class="tool-btn" onclick="toggleMusic()">Music: OFF</button>
+        <button id="penBtn" class="tool-btn" onclick="togglePen()">Pen: OFF</button>
+        <button class="tool-btn" onclick="clearCanvas()">Clear Pen</button>
+    </div>
+  </div>
+
+  <main class="content">
+    <div class="game-board" id="board"></div>
+  </main>
+
+  <div id="bottomNotice"></div>
+  <audio id="bgMusic" loop><source src="sounds/background_music.mp3" type="audio/mpeg"></audio>
+
+  <script>
+    // Dữ liệu được chọn lọc đúng 12 cặp từ tiêu biểu nhất cho mỗi thì
+    const presentPairs = [
+      { en: "always", vi: "luôn luôn" },
+      { en: "usually", vi: "thường" },
+      { en: "often", vi: "thường xuyên" },
+      { en: "sometimes", vi: "thỉnh thoảng" },
+      { en: "rarely", vi: "hiếm khi" },
+      { en: "never", vi: "không bao giờ" },
+      { en: "every day", vi: "mỗi ngày" },
+      { en: "every week", vi: "mỗi tuần" },
+      { en: "every month", vi: "mỗi tháng" },
+      { en: "every year", vi: "mỗi năm" },
+      { en: "on Mondays", vi: "vào thứ Hai" },
+      { en: "on weekends", vi: "vào cuối tuần" }
+    ];
+
+    const pastPairs = [
+      { en: "yesterday", vi: "hôm qua" },
+      { en: "last night", vi: "tối qua" },
+      { en: "last week", vi: "tuần trước" },
+      { en: "last month", vi: "tháng trước" },
+      { en: "last year", vi: "năm ngoái" },
+      { en: "two days ago", vi: "hai ngày trước" },
+      { en: "a week ago", vi: "một tuần trước" },
+      { en: "in 2020", vi: "vào năm 2020" },
+      { en: "when I was...", vi: "khi tôi còn..." },
+      { en: "then", vi: "lúc đó" },
+      { en: "that day", vi: "ngày hôm đó" },
+      { en: "before", vi: "trước khi" }
+    ];
+
+    const continuousPairs = [
+      { en: "now", vi: "bây giờ" },
+      { en: "right now", vi: "ngay bây giờ" },
+      { en: "at the moment", vi: "lúc này" },
+      { en: "at present", vi: "hiện tại" },
+      { en: "currently", vi: "hiện nay" },
+      { en: "today", vi: "hôm nay (đang diễn ra)" },
+      { en: "this week", vi: "tuần này (đang diễn ra)" },
+      { en: "these days", vi: "dạo này" },
+      { en: "nowadays", vi: "ngày nay" },
+      { en: "Look!", vi: "Nhìn kìa!" },
+      { en: "Listen!", vi: "Nghe kìa!" },
+      { en: "Be careful!", vi: "Cẩn thận!" }
+    ];
+
+    let currentPartPairs = [];
+    let currentPartNum = 1;
+    let selected = [];
+    let matched = 0;
+    let wrongFlips = 0;
+    let seconds = 0;
+    let timerInterval = null;
+
+    // --- Pen & Music Logic ---
+    const bgMusic = document.getElementById('bgMusic');
+    const penCanvas = document.getElementById('penCanvas');
+    const ctx = penCanvas.getContext('2d');
+    let isPenActive = false;
+    let isDrawing = false;
+
+    function resizeCanvas() {
+      penCanvas.width = window.innerWidth;
+      penCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function toggleMusic() {
+      const btn = document.getElementById('musicBtn');
+      if (bgMusic.paused) { bgMusic.play(); btn.textContent = "Music: ON"; btn.classList.add('active'); }
+      else { bgMusic.pause(); btn.textContent = "Music: OFF"; btn.classList.remove('active'); }
+    }
+
+    function togglePen() {
+      isPenActive = !isPenActive;
+      const btn = document.getElementById('penBtn');
+      if (isPenActive) { penCanvas.classList.add('active'); btn.textContent = "Pen: ON"; btn.classList.add('active'); }
+      else { penCanvas.classList.remove('active'); btn.textContent = "Pen: OFF"; btn.classList.remove('active'); }
+    }
+
+    function clearCanvas() { ctx.clearRect(0, 0, penCanvas.width, penCanvas.height); }
+
+    function startDrawing(e) { if (!isPenActive) return; isDrawing = true; draw(e); }
+    function stopDrawing() { isDrawing = false; ctx.beginPath(); }
+    function draw(e) {
+      if (!isDrawing || !isPenActive) return;
+      ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.strokeStyle = '#d35400';
+      const x = e.clientX || (e.touches && e.touches[0].clientX);
+      const y = e.clientY || (e.touches && e.touches[0].clientY);
+      ctx.lineTo(x, y); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x, y);
+    }
+
+    penCanvas.addEventListener('mousedown', startDrawing);
+    penCanvas.addEventListener('mousemove', draw);
+    window.addEventListener('mouseup', stopDrawing);
+    penCanvas.addEventListener('touchstart', (e) => { e.preventDefault(); startDrawing(e); }, {passive: false});
+    penCanvas.addEventListener('touchmove', (e) => { e.preventDefault(); draw(e); }, {passive: false});
+    penCanvas.addEventListener('touchend', stopDrawing);
+
+    // --- Memory Game Logic ---
+    function speak(text) {
+      if ('speechSynthesis' in window) {
+        speechSynthesis.cancel();
+        const textToRead = text.split(" (")[0]; 
+        const utterance = new SpeechSynthesisUtterance(textToRead);
+        const voices = speechSynthesis.getVoices();
+        let selectedVoice = voices.find(voice => (voice.name.includes("Google") && voice.lang === "en-US") || (voice.lang === "en-US" && voice.name.includes("Female")));
+        if (selectedVoice) utterance.voice = selectedVoice;
+        utterance.rate = 0.9;
+        speechSynthesis.speak(utterance);
+      }
+    }
+
+    function loadPart(partNum) {
+      clearInterval(timerInterval);
+      currentPartNum = partNum;
+      seconds = 0; timerInterval = null; matched = 0; wrongFlips = 0; selected = [];
+      document.getElementById("timer").textContent = `Time: 0s`;
+      document.querySelectorAll('.part-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(`btnPart${partNum}`).classList.add('active');
+      
+      if (partNum === 1) currentPartPairs = [...presentPairs];
+      else if (partNum === 2) currentPartPairs = [...pastPairs];
+      else if (partNum === 3) currentPartPairs = [...continuousPairs];
+      
+      document.getElementById("score").textContent = `✔ Đúng: 0 / ${currentPartPairs.length}`;
+      document.getElementById("wrong").textContent = `✖ Sai: 0`;
+      renderBoard();
+    }
+
+    function replayGame() {
+      loadPart(currentPartNum);
+    }
+
+    function renderBoard() {
+      const board = document.getElementById("board");
+      board.innerHTML = "";
+      let cardsData = [];
+      
+      currentPartPairs.forEach((p, i) => {
+        cardsData.push({ id: i, lang: 'en', text: p.en });
+        cardsData.push({ id: i, lang: 'vi', text: p.vi });
+      });
+      
+      cardsData = cardsData.sort(() => Math.random() - 0.5);
+      
+      cardsData.forEach(data => {
+        const card = document.createElement("div");
+        card.className = `card ${data.lang}`;
+        card.textContent = data.text;
+        card.dataset.id = data.id;
+        card.dataset.lang = data.lang;
+        card.onclick = () => { 
+            if (data.lang === 'en') speak(data.text); 
+            selectCard(card); 
+        };
+        board.appendChild(card);
+      });
+    }
+
+    function selectCard(card) {
+      if (selected.length === 2 || card.classList.contains('selected') || card.classList.contains('correct')) return;
+      
+      if (!timerInterval) { 
+          timerInterval = setInterval(() => { 
+              seconds++; 
+              document.getElementById("timer").textContent = `Time: ${seconds}s`; 
+          }, 1000); 
+      }
+      
+      card.classList.add('selected');
+      selected.push(card);
+      
+      if (selected.length === 2) {
+        const [c1, c2] = selected;
+        
+        if (c1.dataset.id === c2.dataset.id && c1.dataset.lang !== c2.dataset.lang) {
+          matched++;
+          document.getElementById("score").textContent = `✔ Đúng: ${matched} / ${currentPartPairs.length}`;
+          showNotice("Excellent! 🌟", "var(--secondary)", "sounds/correct.mp3");
+          
+          setTimeout(() => { 
+            c1.classList.add('correct'); 
+            c2.classList.add('correct'); 
+            selected = []; 
+            if (matched === currentPartPairs.length) { 
+              const audio = new Audio("sounds/win.mp3");
+              audio.play().catch(e => console.log("Audio not found"));
+              clearInterval(timerInterval); 
+            } 
+          }, 500);
+        } else {
+          wrongFlips++;
+          document.getElementById("wrong").textContent = `✖ Sai: ${wrongFlips}`;
+          // Thêm class wrong để chạy animation rung lắc
+          c1.classList.add('wrong');
+          c2.classList.add('wrong');
+          showNotice("Try Again 😢", "var(--danger)", "sounds/incorrect.mp3");
+          
+          setTimeout(() => { 
+              c1.classList.remove('selected', 'wrong'); 
+              c2.classList.remove('selected', 'wrong'); 
+              selected = []; 
+          }, 800);
+        }
+      }
+    }
+
+    function showNotice(text, bgColor, soundPath) {
+      const notice = document.getElementById("bottomNotice");
+      notice.textContent = text; 
+      notice.style.backgroundColor = bgColor; 
+      
+      // Sử dụng class show cho animation mượt mà
+      notice.classList.add("show");
+      
+      const audio = new Audio(soundPath);
+      audio.play().catch(e => console.log("Audio not found: " + soundPath));
+      
+      setTimeout(() => notice.classList.remove("show"), 1200);
+    }
+
+    window.speechSynthesis.onvoiceschanged = () => {};
+    loadPart(1);
+  </script>
+</body>
+</html>

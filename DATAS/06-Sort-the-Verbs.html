@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sort the Verbs (Basic)</title>
+    <!-- Font Awesome cho icon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Font chữ dự phòng nếu máy không có UTM Avo -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #f4f7fe;
+            --primary: #4e73df;
+            --primary-gradient: linear-gradient(135deg, #4e73df 0%, #834d9b 100%);
+            --present-simple: #e3f2fd;
+            --past-simple: #fff9c4;
+            --present-cont: #e8f5e9;
+            --text-main: #333;
+            --correct-color: #28a745;
+            --wrong-color: #dc3545;
+            --border-radius: 18px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'UTM Avo', 'Nunito', sans-serif;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* --- HEADER & STATS --- */
+        .header {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 15px 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-right: auto;
+        }
+
+        .stats {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            font-size: 1.1rem;
+            font-weight: 600;
+            flex-wrap: wrap;
+        }
+
+        .btn-reset-header {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid white;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s;
+        }
+        
+        .btn-reset-header:hover {
+            background: white;
+            color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .timer { background: rgba(255,255,255,0.2); padding: 6px 15px; border-radius: 20px; display: flex; align-items: center; gap: 6px; }
+        
+        .mode-toggle {
+            display: flex;
+            background: rgba(255,255,255,0.2);
+            border-radius: 20px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .mode-toggle div { padding: 8px 15px; transition: 0.3s; }
+        .mode-toggle .active { background: white; color: var(--primary); font-weight: 700; }
+
+        /* --- MAIN CONTENT --- */
+        .container {
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 1600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            background: #e0e0e0;
+            height: 15px;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+        .progress-bar {
+            height: 100%;
+            background: var(--correct-color);
+            width: 0%;
+            transition: width 0.5s ease-in-out;
+        }
+        .progress-text {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: #333;
+        }
+
+        /* Toolbar */
+        .toolbar {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            background: white;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .btn:hover { background: var(--primary); color: white; transform: translateY(-2px); }
+        .btn-check { background: var(--primary); color: white; }
+        .btn-check:hover { background: #3756b3; }
+        
+        /* Word Pool */
+        .word-pool {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            min-height: 120px;
+            max-height: 30vh;
+            overflow-y: auto;
+            border: 2px dashed #ccc;
+        }
+
+        /* Word Pills */
+        .word {
+            background: #f8f9fc;
+            border: 1px solid #d1d3e2;
+            padding: 8px 18px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.2;
+        }
+        
+        .word-vi {
+            display: none;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 3px;
+        }
+
+        .word.selected .word-vi {
+            display: block;
+            color: #ffeb3b;
+        }
+
+        .word.correct .word-vi {
+            display: block;
+            color: rgba(255, 255, 255, 0.95);
+        }
+        
+        .word:hover {
+            transform: scale(1.08);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+            z-index: 10;
+        }
+
+        .word.selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            transform: scale(1.15);
+            box-shadow: 0 8px 25px rgba(78, 115, 223, 0.4);
+            z-index: 20;
+        }
+
+        .word.correct {
+            background: var(--correct-color); color: white; border-color: var(--correct-color);
+            animation: popIn 0.5s ease;
+        }
+        .word.wrong {
+            background: var(--wrong-color); color: white; border-color: var(--wrong-color);
+        }
+
+        /* Categories Board */
+        .categories {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            flex: 1;
+        }
+
+        .category-box {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 3px solid transparent;
+        }
+        
+        /* Highlight Category when a word is selected */
+        .body-selecting .category-box:hover {
+            transform: scale(1.02);
+            border-style: dashed;
+        }
+
+        .cat-present-simple { background: var(--present-simple); }
+        .body-selecting .cat-present-simple:hover { border-color: #64b5f6; }
+        
+        .cat-past-simple { background: var(--past-simple); }
+        .body-selecting .cat-past-simple:hover { border-color: #ffd54f; }
+        
+        .cat-present-cont { background: var(--present-cont); }
+        .body-selecting .cat-present-cont:hover { border-color: #81c784; }
+
+        .category-title {
+            text-align: center;
+            font-size: 1.4rem;
+            font-weight: 800;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(0,0,0,0.1);
+        }
+
+        .category-content {
+            flex: 1;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-content: flex-start;
+            min-height: 200px;
+        }
+
+        /* Animations */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .anim-shake { animation: shake 0.4s; }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        /* Modal Result */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); display: none;
+            justify-content: center; align-items: center; z-index: 100;
+            backdrop-filter: blur(5px);
+        }
+        .modal {
+            background: white; padding: 40px; border-radius: 20px;
+            text-align: center; max-width: 400px; width: 90%;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .modal h2 { font-size: 2.5rem; margin-bottom: 10px; color: var(--primary); }
+        .modal .stars { font-size: 2rem; color: #f6c23e; margin: 15px 0; }
+        .modal .score-text { font-size: 1.2rem; margin-bottom: 25px; }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .categories { grid-template-columns: repeat(2, 1fr); }
+            .category-box:last-child { grid-column: span 2; }
+        }
+        @media (max-width: 600px) {
+            .header h1 { font-size: 1.3rem; width: 100%; text-align: center; margin-bottom: 10px; }
+            .stats { width: 100%; justify-content: center; }
+            .categories { grid-template-columns: 1fr; }
+            .category-box:last-child { grid-column: span 1; }
+            .word-pool { max-height: 25vh; }
+        }
+        @media (min-width: 1800px) {
+            html { font-size: 22px; }
+            .word { padding: 15px 30px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>🎯 Sort the Verbs</h1>
+        <div class="stats">
+            <a href="../PRESENT CONTINUOUS TENSE.html" class="btn-reset-header" style="text-decoration: none;"><i class="fa-solid fa-house"></i> Home</a>
+            <button class="btn-reset-header" onclick="resetGame()" title="Chơi lại và xáo trộn từ vựng"><i class="fa-solid fa-rotate-right"></i> Replay</button>
+            <div style="font-weight:bold; display:flex; gap:10px; align-items:center; background:#fff; padding:6px 14px; border-radius:20px; border:1px solid #dcdde1; font-size: 0.9rem;">
+                <span style="color:#27ae60;">✔ Đúng: <span id="correctText">0</span></span>
+                <span style="color:#e74c3c;">✖ Sai: <span id="wrongText">0</span></span>
+            </div>
+            <div class="timer"><i class="fa-regular fa-clock"></i> <span id="timerText">00:00</span></div>
+            <div class="mode-toggle" onclick="toggleMode()">
+                <div id="modePractice" class="active">Practice</div>
+                <div id="modeTest">Test</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Progress Bar -->
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+            <div class="progress-text"><span id="progressCount">0</span> / <span id="totalCount">0</span></div>
+        </div>
+
+        <!-- Toolbar (Chỉ hiển thị nút Check trong chế độ Test) -->
+        <div class="toolbar" id="toolbar" style="display: none;">
+            <button class="btn btn-check" id="btnCheck" onclick="checkTestMode()"><i class="fa-solid fa-check-double"></i> Check Results</button>
+        </div>
+
+        <!-- Thanh hiển thị nghĩa khi click từ (Không hiển thị mặc định tránh rối) -->
+        <div id="wordMeaningBar" style="text-align: center; font-size: 1.05rem; font-weight: 700; color: #1e3c72; background: #e8f4fd; border: 1px solid #b8daff; border-radius: 15px; padding: 8px 16px; min-height: 42px; display: flex; align-items: center; justify-content: center; gap: 8px;">💡 Nhấp vào từ bất kỳ để nghe phát âm & xem nghĩa tiếng Việt</div>
+
+        <!-- Word Pool -->
+        <div class="word-pool" id="wordPool">
+            <!-- JS generates words here -->
+        </div>
+
+        <!-- Categories -->
+        <div class="categories">
+            <div class="category-box cat-present-simple" onclick="selectCategory('present-simple')">
+                <div class="category-title">🟦 Present Simple</div>
+                <div class="category-content" id="cat-present-simple"></div>
+            </div>
+            
+            <div class="category-box cat-past-simple" onclick="selectCategory('past-simple')">
+                <div class="category-title">🟨 Past Simple</div>
+                <div class="category-content" id="cat-past-simple"></div>
+            </div>
+            
+            <div class="category-box cat-present-cont" onclick="selectCategory('present-cont')">
+                <div class="category-title">🟩 Present Continuous</div>
+                <div class="category-content" id="cat-present-cont"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Result -->
+    <div class="modal-overlay" id="resultModal">
+        <div class="modal">
+            <h2 id="modalTitle">Excellent!</h2>
+            <div class="stars" id="modalStars">⭐⭐⭐⭐⭐</div>
+            <div class="score-text">
+                Score: <strong id="modalScore">19/19</strong> <br>
+                Time: <strong id="modalTime">01:25</strong>
+            </div>
+            <button class="btn btn-check" style="width: 100%; justify-content: center;" onclick="resetGame(); closeResultModal()">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        /* --- Dữ liệu từ vựng (Động từ - 19 từ kèm nghĩa tiếng Việt offline) --- */
+        const rawData = [
+            // Present Simple (7 từ)
+            { text: "plays", type: "present-simple", vi: "chơi (thói quen)" },
+            { text: "go", type: "present-simple", vi: "đi" },
+            { text: "eats", type: "present-simple", vi: "ăn" },
+            { text: "watches", type: "present-simple", vi: "xem" },
+            { text: "study", type: "present-simple", vi: "học" },
+            { text: "sleep", type: "present-simple", vi: "ngủ" },
+            { text: "works", type: "present-simple", vi: "làm việc" },
+            // Past Simple (6 từ)
+            { text: "played", type: "past-simple", vi: "đã chơi" },
+            { text: "went", type: "past-simple", vi: "đã đi" },
+            { text: "ate", type: "past-simple", vi: "đã ăn" },
+            { text: "watched", type: "past-simple", vi: "đã xem" },
+            { text: "studied", type: "past-simple", vi: "đã học" },
+            { text: "worked", type: "past-simple", vi: "đã làm việc" },
+            // Present Continuous (6 từ)
+            { text: "is playing", type: "present-cont", vi: "đang chơi" },
+            { text: "am going", type: "present-cont", vi: "đang đi" },
+            { text: "are eating", type: "present-cont", vi: "đang ăn" },
+            { text: "is watching", type: "present-cont", vi: "đang xem" },
+            { text: "are studying", type: "present-cont", vi: "đang học" },
+            { text: "is working", type: "present-cont", vi: "đang làm việc" }
+        ];
+
+        let showTrans = true;
+        function toggleTrans() {
+            showTrans = !showTrans;
+            document.body.classList.toggle('hide-trans', !showTrans);
+            const btn = document.getElementById('btnTransToggle');
+            if (btn) {
+                btn.innerHTML = showTrans ? '<i class="fa-solid fa-language"></i> 🇻🇳 Dịch: BẬT' : '<i class="fa-solid fa-language"></i> 🇻🇳 Dịch: TẮT';
+            }
+        }
+
+        let gameWords = [];
+        let isPracticeMode = true;
+        let selectedWordObj = null;
+        
+        let timerInterval = null;
+        let secondsElapsed = 0;
+        let correctCount = 0;
+        let wrongCount = 0;
+        const TOTAL_WORDS = rawData.length;
+
+        // Web Audio API
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playTone(freq, type, duration, vol = 0.1) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            oscillator.type = type;
+            oscillator.frequency.value = freq;
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            oscillator.start();
+            gainNode.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
+            oscillator.stop(audioCtx.currentTime + duration);
+        }
+
+        function playCorrectSound() {
+            playTone(600, 'sine', 0.1, 0.2);
+            setTimeout(() => playTone(800, 'sine', 0.2, 0.2), 100);
+        }
+
+        function playWrongSound() {
+            playTone(250, 'sawtooth', 0.3, 0.1);
+        }
+
+        function playSelectSound() {
+            playTone(400, 'sine', 0.1, 0.05);
+        }
+
+        function initGame() {
+            gameWords = [...rawData].sort(() => Math.random() - 0.5); 
+            correctCount = 0;
+            wrongCount = 0;
+            selectedWordObj = null;
+            document.body.classList.remove('body-selecting');
+            
+            document.getElementById('wordPool').innerHTML = '';
+            document.getElementById('cat-present-simple').innerHTML = '';
+            document.getElementById('cat-past-simple').innerHTML = '';
+            document.getElementById('cat-present-cont').innerHTML = '';
+            
+            document.getElementById('totalCount').innerText = TOTAL_WORDS;
+            updateProgress();
+
+            gameWords.forEach((item, index) => {
+                const wordEl = document.createElement('div');
+                wordEl.className = 'word';
+                wordEl.dataset.type = item.type;
+                wordEl.dataset.text = item.text;
+                wordEl.dataset.vi = item.vi || '';
+                wordEl.dataset.id = index;
+                wordEl.innerHTML = `<span class="word-en">${item.text}</span><span class="word-vi">${item.vi || ''}</span>`;
+                wordEl.onclick = () => handleWordClick(wordEl);
+                document.getElementById('wordPool').appendChild(wordEl);
+            });
+
+            const bar = document.getElementById('wordMeaningBar');
+            if (bar) bar.innerHTML = '💡 Nhấp vào từ bất kỳ để nghe phát âm & xem nghĩa tiếng Việt';
+
+            resetTimer();
+            startTimer();
+        }
+
+        function handleWordClick(element) {
+            if (element.parentElement.id !== 'wordPool' && isPracticeMode) return;
+            if (element.parentElement.id !== 'wordPool' && !isPracticeMode) {
+                document.getElementById('wordPool').appendChild(element);
+                updateProgress();
+                return;
+            }
+
+            // Đọc từ vựng (TTS - Text to Speech)
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // Dừng âm thanh trước đó nếu click nhanh
+                const textToSpeak = element.dataset.text || element.innerText;
+                const utterance = new SpeechSynthesisUtterance(textToSpeak);
+                utterance.lang = 'en-US';
+                window.speechSynthesis.speak(utterance);
+            }
+            
+            document.querySelectorAll('.word').forEach(el => {
+                el.classList.remove('selected');
+            });
+            
+            const bar = document.getElementById('wordMeaningBar');
+
+            if (selectedWordObj === element) {
+                selectedWordObj = null;
+                document.body.classList.remove('body-selecting');
+                if (bar) bar.innerHTML = '💡 Nhấp vào từ bất kỳ để nghe phát âm & xem nghĩa tiếng Việt';
+                return;
+            }
+
+            element.classList.add('selected');
+            selectedWordObj = element;
+            document.body.classList.add('body-selecting');
+            if (bar) bar.innerHTML = `🔊 <strong>${element.dataset.text}</strong> : <span style="color:#d35400; font-size:1.15rem; font-weight:800;">${element.dataset.vi || ''}</span>`;
+        }
+
+        function selectCategory(categoryType) {
+            if (!selectedWordObj) return;
+
+            const wordType = selectedWordObj.dataset.type;
+            const targetContainer = document.getElementById(`cat-${categoryType}`);
+            const wordEl = selectedWordObj;
+
+            if (isPracticeMode) {
+                if (wordType === categoryType) {
+                    playCorrectSound();
+                    wordEl.classList.remove('selected');
+                    wordEl.classList.add('correct');
+                    targetContainer.appendChild(wordEl);
+                    wordEl.onclick = null; 
+                    correctCount++;
+                    updateProgress();
+                } else {
+                    playWrongSound();
+                    wrongCount++;
+                    const box = document.querySelector(`.cat-${categoryType}`);
+                    box.classList.add('anim-shake');
+                    wordEl.classList.add('wrong', 'anim-shake');
+                    updateProgress();
+                    
+                    setTimeout(() => {
+                        box.classList.remove('anim-shake');
+                        wordEl.classList.remove('wrong', 'anim-shake', 'selected');
+                    }, 800);
+                }
+            } else {
+                playSelectSound();
+                wordEl.classList.remove('selected');
+                targetContainer.appendChild(wordEl);
+                updateProgress();
+            }
+
+            selectedWordObj = null;
+            document.body.classList.remove('body-selecting');
+            const bar = document.getElementById('wordMeaningBar');
+            if (bar) bar.innerHTML = '💡 Nhấp vào từ bất kỳ để nghe phát âm & xem nghĩa tiếng Việt';
+        }
+
+        function checkTestMode() {
+            let newlyCorrect = 0;
+            let tempWrongCount = 0;
+
+            ['present-simple', 'past-simple', 'present-cont'].forEach(catType => {
+                const container = document.getElementById(`cat-${catType}`);
+                const wordsInCat = container.querySelectorAll('.word');
+                
+                wordsInCat.forEach(wordEl => {
+                    if (wordEl.dataset.type === catType) {
+                        wordEl.classList.add('correct');
+                        wordEl.onclick = null;
+                        newlyCorrect++;
+                    } else {
+                        wordEl.classList.add('wrong');
+                        tempWrongCount++;
+                        setTimeout(() => {
+                            wordEl.classList.remove('wrong');
+                            document.getElementById('wordPool').appendChild(wordEl);
+                            updateProgress();
+                        }, 1000);
+                    }
+                });
+            });
+
+            correctCount = document.querySelectorAll('.category-content .word.correct').length;
+            wrongCount += tempWrongCount;
+
+            if (tempWrongCount > 0) {
+                playWrongSound();
+                document.querySelectorAll('.category-box').forEach(box => box.classList.add('anim-shake'));
+                setTimeout(() => document.querySelectorAll('.category-box').forEach(box => box.classList.remove('anim-shake')), 500);
+            } else if (newlyCorrect > 0) {
+                playCorrectSound();
+            }
+
+            updateProgress();
+        }
+
+        function updateProgress() {
+            let currentPlaced = 0;
+            if (isPracticeMode) {
+                currentPlaced = correctCount;
+            } else {
+                currentPlaced = document.querySelectorAll('.category-content .word').length;
+            }
+
+            document.getElementById('progressCount').innerText = currentPlaced;
+            const percentage = (currentPlaced / TOTAL_WORDS) * 100;
+            document.getElementById('progressBar').style.width = percentage + '%';
+
+            const corrEl = document.getElementById('correctText');
+            const wrongEl = document.getElementById('wrongText');
+            if (corrEl) corrEl.innerText = correctCount;
+            if (wrongEl) wrongEl.innerText = wrongCount;
+
+            if (correctCount === TOTAL_WORDS) {
+                endGame();
+            }
+        }
+
+        function toggleMode() {
+            isPracticeMode = !isPracticeMode;
+            document.getElementById('modePractice').classList.toggle('active');
+            document.getElementById('modeTest').classList.toggle('active');
+            
+            const toolbar = document.getElementById('toolbar');
+            if(isPracticeMode) {
+                toolbar.style.display = 'none';
+            } else {
+                toolbar.style.display = 'flex';
+            }
+            
+            initGame();
+        }
+
+        function resetGame() {
+            initGame();
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                secondsElapsed++;
+                const m = String(Math.floor(secondsElapsed / 60)).padStart(2, '0');
+                const s = String(secondsElapsed % 60).padStart(2, '0');
+                document.getElementById('timerText').innerText = `${m}:${s}`;
+            }, 1000);
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            secondsElapsed = 0;
+            document.getElementById('timerText').innerText = "00:00";
+        }
+
+        function endGame() {
+            clearInterval(timerInterval);
+            setTimeout(() => {
+                const modal = document.getElementById('resultModal');
+                const title = document.getElementById('modalTitle');
+                const stars = document.getElementById('modalStars');
+                const score = document.getElementById('modalScore');
+                const time = document.getElementById('modalTime');
+                
+                modal.style.display = 'flex';
+                score.innerText = `${correctCount}/${TOTAL_WORDS}`;
+                time.innerText = document.getElementById('timerText').innerText;
+
+                let starCount = 5;
+                if(secondsElapsed > 60) starCount = 4;
+                if(secondsElapsed > 90) starCount = 3;
+                if(secondsElapsed > 120) starCount = 2;
+
+                stars.innerText = '⭐'.repeat(starCount);
+
+                if (starCount === 5) title.innerText = "Excellent!";
+                else if (starCount === 4) title.innerText = "Great Job!";
+                else if (starCount >= 3) title.innerText = "Good!";
+                else title.innerText = "Try Again!";
+                
+                playTone(523.25, 'sine', 0.2); 
+                setTimeout(() => playTone(659.25, 'sine', 0.2), 200); 
+                setTimeout(() => playTone(783.99, 'sine', 0.4), 400); 
+
+            }, 500);
+        }
+
+        function closeResultModal() {
+            document.getElementById('resultModal').style.display = 'none';
+        }
+
+        window.onload = initGame;
+    </script>
+</body>
+</html>

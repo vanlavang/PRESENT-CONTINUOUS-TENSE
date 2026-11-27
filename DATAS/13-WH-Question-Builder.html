@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WH- QUESTIONS BUILDER (WITH DICTIONARY & AUDIO)</title>
+    <style>
+        /* Nhúng font offline */
+        @font-face {
+            font-family: "UTM Avo";
+            src: url("fonts/UTM Avo.ttf") format("truetype");
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        /* CSS Reset & Cơ bản */
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+            user-select: none; 
+            font-family: "UTM Avo", Arial, sans-serif;
+        }
+        
+        /* TỐI ƯU CẢM ỨNG DI ĐỘNG: Bỏ độ trễ tap, bỏ viền xanh khi chạm */
+        button, a, select, .word, .clickable-word {
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #ffffff;
+            color: #333333;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+            font-size: 2.5vh; 
+        }
+
+        /* Hiệu ứng pháo hoa */
+        #fireworks {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 9999;
+        }
+
+        /* Header & Thống kê */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5vh 3vw;
+            background-color: #f8f9fa;
+            border-bottom: 3px solid #e0e0e0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 1.5vw;
+        }
+
+        /* Nút Home */
+        .home-btn {
+            font-size: 4vh;
+            text-decoration: none;
+            color: #3498db;
+            transition: transform 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .home-btn:active { transform: scale(0.9); }
+
+        .title { font-size: 3.5vh; font-weight: bold; color: #2c3e50; text-transform: uppercase; }
+        
+        /* Menu Chọn Level Header */
+        #level-select {
+            font-size: 3vh; font-weight: bold;
+            padding: 0.5vh 1vw; border-radius: 10px;
+            border: 2px solid #ccc; background: #fff;
+            color: #3498db; cursor: pointer; outline: none;
+        }
+        #level-select:focus { border-color: #3498db; }
+
+        .stats { display: flex; gap: 2vw; font-size: 2.5vh; font-weight: bold; }
+        .stat-item { padding: 1vh 1.5vw; border-radius: 10px; background: #fff; border: 2px solid #ccc; }
+        .stat-correct { color: #27ae60; border-color: #27ae60; }
+        .stat-wrong { color: #e74c3c; border-color: #e74c3c; }
+        .stat-time { color: #2980b9; border-color: #2980b9; }
+
+        /* Màn hình Chọn Level ban đầu */
+        #level-selector {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.95);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            z-index: 1000;
+        }
+        .level-btn {
+            font-size: 4vh;
+            padding: 2vh 4vw; margin: 1.5vh;
+            background: #3498db; color: white;
+            border: none; border-radius: 15px;
+            cursor: pointer; transition: 0.2s;
+            box-shadow: 0 6px 0 #2980b9;
+            width: 50vw; text-align: center;
+        }
+        .level-btn:active { transform: translateY(6px); box-shadow: none; }
+
+        /* Main Game Area */
+        main {
+            flex: 1; display: flex; flex-direction: column;
+            align-items: center; padding: 2vh 5vw;
+        }
+
+        /* Khung Answer & Question */
+        .section-title { font-size: 2.5vh; color: #95a5a6; margin-bottom: 1vh; text-transform: uppercase; letter-spacing: 2px; margin-top: 1vh;}
+        .box {
+            width: 99%; background: #fdfdfd;
+            border: 4px dashed #bdc3c7; border-radius: 20px;
+            padding: 3vh; margin-bottom: 2vh;
+            display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1.5vw;
+            min-height: 12vh;
+        }
+        .answer-box { border-style: solid; border-color: #3498db; background: #ebf5fb; font-size: 3.5vh; font-weight: bold; color: #2c3e50; text-align: center;}
+        
+        /* Chữ và Nút */
+        .word {
+            font-size: 4vh; font-weight: bold;
+            padding: 1.3vh 1.5vw; background: #fff;
+            border: 3px solid #95a5a6; border-radius: 12px;
+            cursor: pointer; transition: 0.1s;
+            box-shadow: 0 5px 0 #95a5a6; color: #34495e;
+            position: relative;
+        }
+        .word:active { transform: translateY(5px); box-shadow: none; }
+        .word.in-drop { background: #f1c40f; border-color: #f39c12; box-shadow: 0 5px 0 #f39c12; }
+        
+        .question-mark { font-size: 6vh; font-weight: bold; color: #7f8c8d; margin-left: 1vw; }
+
+        /* Emoji nội tuyến trong thanh Answer */
+        .emoji-inline {
+            font-size: 5vh; 
+            filter: drop-shadow(0 3px 5px rgba(0,0,0,0.1));
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            margin-right: 15px;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Controls */
+        .controls { display: flex; gap: 1vw; margin-top: auto; padding-bottom: 5vh; }
+        .control-btn {
+            font-size: 3vh; font-weight: bold;
+            padding: 1.5vh 3vw; border: none; border-radius: 12px;
+            cursor: pointer; color: white;
+            box-shadow: 0 5px 0 rgba(0,0,0,0.2);
+        }
+        .control-btn:active { transform: translateY(5px); box-shadow: none; }
+        .btn-undo { background: #e67e22; }
+        .btn-restart { background: #e74c3c; }
+        .btn-next { background: #2ecc71; }
+
+        /* Thông báo */
+        #feedback {
+            position: fixed; top: 30%; left: 50%; transform: translate(-50%, -50%);
+            font-size: 8vh; font-weight: bold;
+            padding: 3vh 5vw; border-radius: 20px;
+            display: none; z-index: 100;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+        .feedback-correct { background: #2ecc71; color: white; }
+        .feedback-wrong { background: #e74c3c; color: white; }
+
+        /* Dịch nghĩa (Right Click / Long Press) */
+        #translation-toast {
+            position: fixed; bottom: 15vh; left: 50%; transform: translateX(-50%);
+            background: rgba(44, 62, 80, 0.95); color: white;
+            font-size: 3.5vh; padding: 2vh 4vw; border-radius: 15px;
+            display: none; z-index: 200; box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            text-align: center; width: max-content; max-width: 90vw;
+        }
+
+        /* OFFLINE DICTIONARY POPUP */
+        .dict-popup {
+            position: absolute; display: none; background: #fff; border: 4px solid #3498db;
+            border-radius: 15px; padding: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            z-index: 1000; width: 400px; max-width: 90vw; font-family: 'Nunito', 'UTM Avo', sans-serif;
+        }
+        .dict-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #eee; padding-bottom: 12px; margin-bottom: 12px;}
+        .dict-word { font-size: 30px; font-weight: 900; color: #e74c3c; text-transform: capitalize; }
+        .dict-audio-btn { background: #3498db; color: #fff; border: none; border-radius: 50%; width: 40px; height: 40px; cursor: pointer; font-size: 20px; margin-left: 15px; transition: 0.2s;}
+        .dict-audio-btn:active { transform: scale(0.9); }
+        .dict-close-btn { background: #ccc; color: #333; border: none; border-radius: 50%; width: 35px; height: 35px; cursor: pointer; font-size: 18px; font-weight: bold;}
+        .dict-phonetic { font-size: 22px; color: #555; margin-bottom: 8px; }
+        .dict-pos { font-size: 20px; color: #27ae60; font-style: italic; margin-bottom: 8px; font-weight: bold;}
+        .dict-meaning { font-size: 24px; font-weight: 700; color: #333; line-height: 1.4; }
+        
+        .clickable-word {
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+            border-radius: 8px;
+            padding: 0 4px;
+        }
+        .clickable-word:hover {
+            color: #3498db;
+            background: rgba(52, 152, 219, 0.1);
+        }
+
+        @media (max-width: 768px) {
+            header { flex-wrap: wrap; gap: 1vh; justify-content: center;}
+            .header-left { width: 100%; justify-content: center; margin-bottom: 0.5vh; }
+            .stats { width: 100%; justify-content: space-around; }
+            .stat-item { padding: 0.5vh 2vw; font-size: 2vh; }
+            .controls { flex-wrap: wrap; justify-content: center; }
+            .control-btn { width: 45%; margin-bottom: 1vh; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="fireworks"></canvas>
+
+    <div id="level-selector">
+        <h1 style="font-size: 6vh; margin-bottom: 5vh; color: #2c3e50;">CHỌN CẤP ĐỘ</h1>
+        <button class="level-btn" onclick="startGame(1)">LEVEL 1 - BASIC WH- QUESTIONS</button>
+        <button class="level-btn" onclick="startGame(2)">LEVEL 2 - MAKE QUESTIONS</button>
+        <button class="level-btn" onclick="startGame(3)" style="background: #e67e22; box-shadow: 0 6px 0 #d35400;">LEVEL 3 - DỊCH TỪ TIẾNG VIỆT</button>
+        <button class="level-btn" onclick="startGame(4)" style="background: #9b59b6; box-shadow: 0 6px 0 #8e44ad;">LEVEL 4 - PRESENT CONTINUOUS</button>
+    </div>
+
+    <header>
+        <div class="header-left">
+            <a href="../PRESENT CONTINUOUS TENSE.html" class="home-btn" title="Trang chủ">🏠</a>
+            <div class="title">WH- QUESTIONS BUILDER</div>
+        </div>
+        <select id="level-select" onchange="startGame(this.value)">
+            <option value="1">Level 1 - Basic WH- Questions</option>
+            <option value="2">Level 2 - Make Questions</option>
+            <option value="3">Level 3 - Translate to English</option>
+            <option value="4">Level 4 - Present Continuous</option>
+        </select>
+        <div class="stats">
+            <div class="stat-item">Câu <span id="stat-q">1 / 10</span></div>
+            <div class="stat-item stat-correct" style="color:#27ae60; font-weight:800;">✔ Đúng: <span id="stat-correct">0</span></div>
+            <div class="stat-item stat-wrong" style="color:#e74c3c; font-weight:800;">✖ Sai: <span id="stat-wrong">0</span></div>
+            <div class="stat-item stat-time">Time: <span id="stat-time">00:00</span></div>
+            <button class="control-btn" onclick="replayLevel()" style="background:#27ae60; font-size:2vh; padding:0.5vh 1.5vw; border-radius:10px; cursor:pointer;" title="Chơi lại và xáo trộn đề">🔄 Replay</button>
+        </div>
+    </header>
+
+    <main id="game-board">
+        <div class="box answer-box">
+            <span id="q-emoji" class="emoji-inline"></span>
+            <span id="answer-text"></span>
+        </div>
+
+        <div class="section-title">Build Question <span style="font-size: 1.5vh; color: #e74c3c;">(Nhấn chuột phải / Ấn giữ từ để tra từ điển)</span></div>
+        <div class="box" id="drop-area">
+            <div class="question-mark" id="q-mark">?</div>
+        </div>
+
+        <div class="section-title">Word Bank</div>
+        <div class="box" id="word-bank">
+        </div>
+
+        <div class="controls">
+            <button class="control-btn btn-undo" onclick="undo()">Undo</button>
+            <button class="control-btn btn-restart" onclick="restartQuestion()">Restart</button>
+            <button class="control-btn btn-next" onclick="checkAnswer()">Check / Next</button>
+        </div>
+    </main>
+
+    <div id="feedback">Correct!</div>
+    <div id="translation-toast"></div>
+
+    <!-- Offline Dictionary Popup -->
+    <div id="dict-popup" class="dict-popup">
+        <div class="dict-header">
+            <span id="dict-word" class="dict-word"></span>
+            <button class="dict-audio-btn" onclick="playDictAudio()">🔊</button>
+            <button class="dict-close-btn" onclick="closeDict()">✕</button>
+        </div>
+        <div class="dict-phonetic" id="dict-phonetic"></div>
+        <div class="dict-pos" id="dict-pos"></div>
+        <div class="dict-meaning" id="dict-meaning"></div>
+    </div>
+
+    <script>
+        // ==========================================
+        // DỮ LIỆU GAME
+        // ==========================================
+       var gameData = {
+    1: [
+        {
+            emoji: "📚",
+            audio: "sounds/L1S1.mp3",
+            answer: "I'm studying English in my room.",
+            question: "Where are you studying?",
+            translation: "Bạn đang học ở đâu?"
+        },
+        {
+            emoji: "🍳",
+            audio: "sounds/L1S2.mp3",
+            answer: "My mom is making breakfast.",
+            question: "Who is making breakfast?",
+            translation: "Ai đang làm bữa sáng?"
+        },
+        {
+            emoji: "🎨",
+            audio: "sounds/L1S3.mp3",
+            answer: "She's drawing a beautiful picture.",
+            question: "What is she drawing?",
+            translation: "Cô ấy đang vẽ gì?"
+        },
+        {
+            emoji: "🏃",
+            audio: "sounds/L1S4.mp3",
+            answer: "They're running in the park.",
+            question: "Where are they running?",
+            translation: "Họ đang chạy ở đâu?"
+        },
+        {
+            emoji: "📱",
+            audio: "sounds/L1S5.mp3",
+            answer: "He's talking to his friend on the phone.",
+            question: "Who is he talking to?",
+            translation: "Cậu ấy đang nói chuyện với ai?"
+        },
+        {
+            emoji: "🛍️",
+            audio: "sounds/L1S6.mp3",
+            answer: "We're buying some vegetables.",
+            question: "What are you buying?",
+            translation: "Các bạn đang mua gì?"
+        },
+        {
+            emoji: "🧹",
+            audio: "sounds/L1S7.mp3",
+            answer: "The children are cleaning the classroom.",
+            question: "Why are the children cleaning the classroom?",
+            translation: "Tại sao các bạn nhỏ đang dọn lớp học?"
+        },
+        {
+            emoji: "🎬",
+            audio: "sounds/L1S8.mp3",
+            answer: "My sister is watching a funny movie.",
+            question: "What is your sister watching?",
+            translation: "Chị gái/em gái bạn đang xem gì?"
+        },
+        {
+            emoji: "🚗",
+            audio: "sounds/L1S9.mp3",
+            answer: "My father is driving to work.",
+            question: "Where is your father driving?",
+            translation: "Bố bạn đang lái xe đến đâu?"
+        },
+        {
+            emoji: "👕",
+            audio: "sounds/L1S10.mp3",
+            answer: "She's wearing a red dress today.",
+            question: "What is she wearing today?",
+            translation: "Hôm nay cô ấy đang mặc gì?"}
+            ],
+
+           2: [
+    {
+        emoji: "🚌",
+        audio: "sounds/L2S1.mp3",
+        answer: "I'm waiting for the bus.",
+        question: "What are you doing?",
+        translation: "Bạn đang làm gì?"
+    },
+    {
+        emoji: "🏫",
+        audio: "sounds/L2S2.mp3",
+        answer: "The students are walking to school.",
+        question: "Where are the students walking?",
+        translation: "Các học sinh đang đi đâu?"
+    },
+    {
+        emoji: "📖",
+        audio: "sounds/L2S3.mp3",
+        answer: "She's reading a science book.",
+        question: "What is she reading?",
+        translation: "Cô ấy đang đọc gì?"
+    },
+    {
+        emoji: "💻",
+        audio: "sounds/L2S4.mp3",
+        answer: "He's doing his homework on the computer.",
+        question: "What is he doing on the computer?",
+        translation: "Cậu ấy đang làm gì trên máy tính?"
+    },
+    {
+        emoji: "⚽",
+        audio: "sounds/L2S5.mp3",
+        answer: "The boys are playing soccer after school.",
+        question: "What are the boys playing?",
+        translation: "Các cậu bé đang chơi môn gì?"
+    },
+    {
+        emoji: "🌧️",
+        audio: "sounds/L2S6.mp3",
+        answer: "We're carrying umbrellas because it's raining.",
+        question: "Why are you carrying umbrellas?",
+        translation: "Tại sao các bạn đang mang ô?"
+    },
+    {
+        emoji: "🍎",
+        audio: "sounds/L2S7.mp3",
+        answer: "She's eating an apple during the break.",
+        question: "What is she eating?",
+        translation: "Cô ấy đang ăn gì?"
+    },
+    {
+        emoji: "🎵",
+        audio: "sounds/L2S8.mp3",
+        answer: "They're listening to their English teacher.",
+        question: "Who are they listening to?",
+        translation: "Họ đang nghe ai?"
+    },
+    {
+        emoji: "✍️",
+        audio: "sounds/L2S9.mp3",
+        answer: "I'm writing a letter to my cousin.",
+        question: "Who are you writing a letter to?",
+        translation: "Bạn đang viết thư cho ai?"
+    },
+    {
+        emoji: "🧑‍🍳",
+        audio: "sounds/L2S10.mp3",
+        answer: "My dad is cooking dinner in the kitchen.",
+        question: "Where is your dad cooking dinner?",
+        translation: "Bố bạn đang nấu bữa tối ở đâu?"
+   }
+            ],
+           3: [
+    {
+        emoji: "✈️",
+        audio: "sounds/L3S1.mp3",
+        answer: "Tại sao họ đang vội vã đến sân bay?",
+        question: "Why are they hurrying to the airport?",
+        translation: "(Dịch câu hỏi sang tiếng Anh)"
+    },
+    {
+        emoji: "💻",
+        audio: "sounds/L3S2.mp3",
+        answer: "Anh trai bạn đang gõ gì trên máy tính xách tay?",
+        question: "What is your brother typing on his laptop?",
+        translation: "(Dịch câu hỏi sang tiếng Anh)"
+    },
+    {
+        emoji: "📦",
+        audio: "sounds/L3S3.mp3",
+        answer: "Ai đang mang những chiếc hộp nặng đó?",
+        question: "Who is carrying those heavy boxes?",
+        translation: "(Dịch câu hỏi sang tiếng Anh)"
+    },
+    {
+        emoji: "🌳",
+        audio: "sounds/L3S4.mp3",
+        answer: "Tại sao các em nhỏ đang trồng cây trong công viên?",
+        question: "Why are the children planting trees in the park?",
+        translation: "(Dịch câu hỏi sang tiếng Anh)"
+    },
+    {
+        emoji: "📸",
+        audio: "sounds/L3S5.mp3",
+        answer: "Cô ấy đang chụp ảnh ai?",
+        question: "Who is she taking pictures of?",
+        translation: "(Dịch câu hỏi sang tiếng Anh)"
+    },
+    {
+        emoji: "🚴",
+        audio: "sounds/L3S6.mp3",
+        answer: "Các bạn đang đạp xe đi đâu vào sáng sớm?",
+        question: "Where are you riding your bikes early this morning?",
+        translation: "(Dịch câu hỏi sang tiếng Anh)"
+    },
+    {
+        emoji: "🍲",
+        audio: "sounds/L3S7.mp3",
+        answer: "Mẹ bạn đang nấu món gì cho bữa tối?",
+        question: "What is your mother cooking for dinner?",
+        translation: "(Dịch câu hỏi sang tiếng Anh)"
+    },
+    {
+        emoji: "📚",
+        audio: "sounds/L3S8.mp3",
+        answer: "Tại sao các sinh viên đang học trong thư viện muộn như vậy?",
+        question: "Why are the students studying in the library so late?",
+        translation: "(Dịch câu hỏi sang tiếng Anh)"
+    },
+    {
+        emoji: "🎁",
+        audio: "sounds/L3S9.mp3",
+        answer: "Bạn đang mua món quà đó cho ai?",
+        question: "Who are you buying that gift for?",
+        translation: "(Dịch câu hỏi sang tiếng Anh)"
+    },
+    {
+        emoji: "🏠",
+        audio: "sounds/L3S10.mp3",
+        answer: "Tại sao họ đang sơn lại ngôi nhà?",
+        question: "Why are they painting the house again?",
+        translation: "(Dịch câu hỏi sang tiếng Anh)"
+   
+}
+            ],
+            4: [
+                {emoji: "🍳", audio: "sounds/questiona1.mp3", answer:"I am cooking pasta.", question:"What are you cooking for dinner?", translation:"Bạn đang nấu món gì cho bữa tối?"},
+                {emoji: "🚶", audio: "sounds/questiona2.mp3", answer:"I am going to the park.", question:"Where are you going?", translation:"Bạn đang đi đâu vậy?"},
+                {emoji: "🎬", audio: "sounds/questiona3.mp3", answer:"Yes, she loves it.", question:"Is Maria enjoying the film?", translation:"Maria có đang thích bộ phim không?"},
+                {emoji: "🪟", audio: "sounds/questiona4.mp3", answer:"Because it is hot.", question:"Why is Jon opening the window?", translation:"Tại sao Jon lại đang mở cửa sổ?"},
+                {emoji: "😊", audio: "sounds/questiona5.mp3", answer:"Yes, he is.", question:"Is Dan smiling at me?", translation:"Dan có đang mỉm cười với tôi không?"},
+                {emoji: "📧", audio: "sounds/questiona6.mp3", answer:"She is emailing her boss.", question:"Who is Jo emailing?", translation:"Jo đang gửi email cho ai?"},
+                {emoji: "🍽️", audio: "sounds/questiona7.mp3", answer:"Yes, they are.", question:"Are your parents having dinner?", translation:"Bố mẹ bạn có đang ăn tối không?"}
+            ]
+        };
+
+        // Từ điển offline bao gồm đầy đủ dạng chia thì (V-s, V-ed, V-ing)
+        const offlineDict = {
+            "a": { phonetic: "/ə/", pos: "article", meaning: "một" },
+            "about": { phonetic: "/əˈbaʊt/", pos: "preposition", meaning: "khoảng, về" },
+            "abroad": { phonetic: "/əˈbrɔːd/", pos: "adverb", meaning: "ở nước ngoài" },
+            "absent": { phonetic: "/ˈæb.sənt/", pos: "adjective", meaning: "vắng mặt" },
+            "accidentally": { phonetic: "/ˌæk.sɪˈden.təl.i/", pos: "adverb", meaning: "tình cờ, vô tình" },
+            "after": { phonetic: "/ˈɑːf.tər/", pos: "preposition", meaning: "sau khi" },
+            "afternoon": { phonetic: "/ˌɑːf.təˈnuːn/", pos: "noun", meaning: "buổi chiều" },
+            "all": { phonetic: "/ɔːl/", pos: "pronoun/adjective", meaning: "tất cả" },
+            "almost": { phonetic: "/ˈɔːl.məʊst/", pos: "adverb", meaning: "hầu như, gần như" },
+            "an": { phonetic: "/ən/", pos: "article", meaning: "một (trước nguyên âm)" },
+            "and": { phonetic: "/ænd/", pos: "conjunction", meaning: "và" },
+            "are": { phonetic: "/ɑːr/", pos: "verb (to be)", meaning: "thì, là, ở (số nhiều)" },
+            "assignment": { phonetic: "/əˈsaɪn.mənt/", pos: "noun", meaning: "bài tập, nhiệm vụ được giao" },
+            "at": { phonetic: "/æt/", pos: "preposition", meaning: "lúc, tại, ở" },
+            "backpack": { phonetic: "/ˈbæk.pæk/", pos: "noun", meaning: "ba lô" },
+            "bag": { phonetic: "/bæɡ/", pos: "noun", meaning: "cái túi, cặp xách" },
+            "beautiful": { phonetic: "/ˈbjuː.tɪ.fəl/", pos: "adjective", meaning: "đẹp, xinh đẹp" },
+            "because": { phonetic: "/bɪˈkɒz/", pos: "conjunction", meaning: "bởi vì" },
+            "become": { phonetic: "/bɪˈkʌm/", pos: "verb", meaning: "trở thành, trở nên" },
+            "bedtime": { phonetic: "/ˈbed.taɪm/", pos: "noun", meaning: "giờ đi ngủ" },
+            "belong": { phonetic: "/bɪˈlɒŋ/", pos: "verb", meaning: "thuộc về" },
+            "belongs": { phonetic: "/bɪˈlɒŋz/", pos: "verb", meaning: "thuộc về (ngôi thứ 3 số ít)" },
+            "best": { phonetic: "/best/", pos: "adjective/adverb", meaning: "tốt nhất, giỏi nhất" },
+            "better": { phonetic: "/ˈbet.ər/", pos: "adjective/adverb", meaning: "tốt hơn, đẹp hơn" },
+            "bicycle": { phonetic: "/ˈbaɪ.sɪ.kəl/", pos: "noun", meaning: "xe đạp" },
+            "black": { phonetic: "/blæk/", pos: "adjective", meaning: "màu đen" },
+            "blue": { phonetic: "/bluː/", pos: "adjective", meaning: "màu xanh dương" },
+            "books": { phonetic: "/bʊks/", pos: "noun (plural)", meaning: "những quyển sách" },
+            "born": { phonetic: "/bɔːn/", pos: "adjective/verb", meaning: "được sinh ra" },
+            "borrow": { phonetic: "/ˈbɒr.əʊ/", pos: "verb", meaning: "mượn" },
+            "borrowed": { phonetic: "/ˈbɒr.əʊd/", pos: "verb (V2/V3)", meaning: "đã mượn" },
+            "both": { phonetic: "/bəʊθ/", pos: "pronoun", meaning: "cả hai" },
+            "bought": { phonetic: "/bɔːt/", pos: "verb (V2/V3)", meaning: "đã mua (quá khứ của buy)" },
+            "brother": { phonetic: "/ˈbrʌð.ər/", pos: "noun", meaning: "anh/em trai" },
+            "brother's": { phonetic: "/ˈbrʌð.ərz/", pos: "noun", meaning: "của anh/em trai" },
+            "brown": { phonetic: "/braʊn/", pos: "noun/adjective", meaning: "tên riêng (Brown) / màu nâu" },
+            "bus": { phonetic: "/bʌs/", pos: "noun", meaning: "xe buýt" },
+            "buy": { phonetic: "/baɪ/", pos: "verb", meaning: "mua" },
+            "by": { phonetic: "/baɪ/", pos: "preposition", meaning: "bằng cách, bởi, bên cạnh" },
+            "called": { phonetic: "/kɔːld/", pos: "verb (V2/V3)", meaning: "đã gọi điện, được gọi là" },
+            "can": { phonetic: "/kæn/", pos: "modal verb", meaning: "có thể" },
+            "car": { phonetic: "/kɑːr/", pos: "noun", meaning: "xe hơi, ô tô" },
+            "choose": { phonetic: "/tʃuːz/", pos: "verb", meaning: "chọn, lựa chọn" },
+            "class": { phonetic: "/klɑːs/", pos: "noun", meaning: "lớp học" },
+            "coffee": { phonetic: "/ˈkɒf.i/", pos: "noun", meaning: "cà phê" },
+            "cooking": { phonetic: "/ˈkʊk.ɪŋ/", pos: "verb (V-ing)", meaning: "đang nấu ăn" },
+            "cooks": { phonetic: "/kʊks/", pos: "verb", meaning: "nấu ăn (ngôi 3 số ít)" },
+            "country": { phonetic: "/ˈkʌn.tri/", pos: "noun", meaning: "quốc gia, đất nước" },
+            "cousin": { phonetic: "/ˈkʌz.ən/", pos: "noun", meaning: "anh/chị/em họ" },
+            "cups": { phonetic: "/kʌps/", pos: "noun (plural)", meaning: "những chiếc cốc/tách" },
+            "dan": { phonetic: "/dæn/", pos: "noun", meaning: "tên riêng (Dan)" },
+            "decide": { phonetic: "/dɪˈsaɪd/", pos: "verb", meaning: "quyết định" },
+            "did": { phonetic: "/dɪd/", pos: "verb (V2) / auxiliary", meaning: "đã làm, trợ động từ quá khứ" },
+            "dinner": { phonetic: "/ˈdɪn.ər/", pos: "noun", meaning: "bữa tối" },
+            "do": { phonetic: "/duː/", pos: "verb / auxiliary", meaning: "làm, trợ động từ hiện tại" },
+            "doctor": { phonetic: "/ˈdɒk.tər/", pos: "noun", meaning: "bác sĩ" },
+            "does": { phonetic: "/dʌz/", pos: "verb / auxiliary", meaning: "làm, trợ động từ (ngôi thứ 3 số ít)" },
+            "dress": { phonetic: "/dres/", pos: "noun", meaning: "cái váy" },
+            "dresses": { phonetic: "/ˈdres.ɪz/", pos: "noun (plural)", meaning: "những cái váy" },
+            "drinks": { phonetic: "/drɪŋks/", pos: "verb", meaning: "uống (ngôi 3 số ít)" },
+            "drives": { phonetic: "/draɪvz/", pos: "verb", meaning: "lái xe (ngôi 3 số ít)" },
+            "emailing": { phonetic: "/ˈiː.meɪ.lɪŋ/", pos: "verb (V-ing)", meaning: "đang gửi email" },
+            "english": { phonetic: "/ˈɪŋ.ɡlɪʃ/", pos: "noun", meaning: "tiếng Anh" },
+            "enjoying": { phonetic: "/ɪnˈdʒɔɪ.ɪŋ/", pos: "verb (V-ing)", meaning: "đang thưởng thức, thích thú" },
+            "every": { phonetic: "/ˈev.ri/", pos: "adjective", meaning: "mỗi, mọi" },
+            "famous": { phonetic: "/ˈfeɪ.məs/", pos: "adjective", meaning: "nổi tiếng" },
+            "father": { phonetic: "/ˈfɑː.ðər/", pos: "noun", meaning: "bố, cha" },
+            "favorite": { phonetic: "/ˈfeɪ.vər.ɪt/", pos: "adjective", meaning: "yêu thích" },
+            "film": { phonetic: "/fɪlm/", pos: "noun", meaning: "bộ phim" },
+            "finish": { phonetic: "/ˈfɪn.ɪʃ/", pos: "verb", meaning: "kết thúc, hoàn thành" },
+            "finished": { phonetic: "/ˈfɪn.ɪʃt/", pos: "verb (V2/V3)", meaning: "đã hoàn thành" },
+            "for": { phonetic: "/fɔːr/", pos: "preposition", meaning: "cho, đối với, trong khoảng" },
+            "friday": { phonetic: "/ˈfraɪ.deɪ/", pos: "noun", meaning: "thứ Sáu" },
+            "fridays": { phonetic: "/ˈfraɪ.deɪz/", pos: "noun (plural)", meaning: "những ngày thứ Sáu" },
+            "gate": { phonetic: "/ɡeɪt/", pos: "noun", meaning: "cổng" },
+            "go": { phonetic: "/ɡəʊ/", pos: "verb", meaning: "đi" },
+            "grandparents": { phonetic: "/ˈɡræn.peə.rənts/", pos: "noun (plural)", meaning: "ông bà" },
+            "hard": { phonetic: "/hɑːd/", pos: "adverb/adjective", meaning: "chăm chỉ, khó khăn" },
+            "have": { phonetic: "/hæv/", pos: "verb", meaning: "có" },
+            "he": { phonetic: "/hiː/", pos: "pronoun", meaning: "anh ấy, ông ấy" },
+            "hometown": { phonetic: "/ˈhəʊm.taʊn/", pos: "noun", meaning: "quê hương" },
+            "homework": { phonetic: "/ˈhəʊm.wɜːk/", pos: "noun", meaning: "bài tập về nhà" },
+            "hospital": { phonetic: "/ˈhɒs.pɪ.təl/", pos: "noun", meaning: "bệnh viện" },
+            "how": { phonetic: "/haʊ/", pos: "adverb", meaning: "như thế nào, bằng cách nào" },
+            "i": { phonetic: "/aɪ/", pos: "pronoun", meaning: "tôi, mình" },
+            "improve": { phonetic: "/ɪmˈpruːv/", pos: "verb", meaning: "cải thiện, nâng cao" },
+            "in": { phonetic: "/ɪn/", pos: "preposition", meaning: "ở trong, vào (thời gian)" },
+            "instead": { phonetic: "/ɪnˈsted/", pos: "adverb", meaning: "thay vì, thay vào đó" },
+            "is": { phonetic: "/ɪz/", pos: "verb (to be)", meaning: "thì, là, ở (số ít)" },
+            "it": { phonetic: "/ɪt/", pos: "pronoun", meaning: "nó" },
+            "jo": { phonetic: "/dʒəʊ/", pos: "noun", meaning: "tên riêng (Jo)" },
+            "jon": { phonetic: "/dʒɒn/", pos: "noun", meaning: "tên riêng (Jon)" },
+            "last": { phonetic: "/lɑːst/", pos: "adjective/adverb", meaning: "cuối cùng, trước đó" },
+            "long": { phonetic: "/lɒŋ/", pos: "adjective/adverb", meaning: "dài, bao lâu" },
+            "lucy": { phonetic: "/ˈluː.si/", pos: "noun", meaning: "tên riêng (Lucy)" },
+            "lunch": { phonetic: "/lʌntʃ/", pos: "noun", meaning: "bữa trưa" },
+            "many": { phonetic: "/ˈmen.i/", pos: "adjective", meaning: "nhiều (đếm được)" },
+            "maria": { phonetic: "/məˈriː.ə/", pos: "noun", meaning: "tên riêng (Maria)" },
+            "math": { phonetic: "/mæθ/", pos: "noun", meaning: "môn Toán" },
+            "me": { phonetic: "/miː/", pos: "pronoun", meaning: "tôi, cho tôi" },
+            "morning": { phonetic: "/ˈmɔː.nɪŋ/", pos: "noun", meaning: "buổi sáng" },
+            "mother": { phonetic: "/ˈmʌð.ər/", pos: "noun", meaning: "mẹ" },
+            "mr": { phonetic: "/ˈmɪs.tər/", pos: "noun", meaning: "Ông (danh xưng)" },
+            "much": { phonetic: "/mʌtʃ/", pos: "adjective", meaning: "nhiều (không đếm được)" },
+            "my": { phonetic: "/maɪ/", pos: "pronoun", meaning: "của tôi" },
+            "near": { phonetic: "/nɪər/", pos: "preposition", meaning: "gần" },
+            "of": { phonetic: "/ɒv/", pos: "preposition", meaning: "của, về" },
+            "often": { phonetic: "/ˈɒf.ən/", pos: "adverb", meaning: "thường xuyên" },
+            "on": { phonetic: "/ɒn/", pos: "preposition", meaning: "trên, vào (ngày)" },
+            "one": { phonetic: "/wʌn/", pos: "pronoun/number", meaning: "một, cái/người (thay thế danh từ)" },
+            "opening": { phonetic: "/ˈəʊ.pən.ɪŋ/", pos: "verb (V-ing)", meaning: "đang mở" },
+            "or": { phonetic: "/ɔːr/", pos: "conjunction", meaning: "hoặc" },
+            "our": { phonetic: "/aʊər/", pos: "pronoun", meaning: "của chúng tôi/chúng ta" },
+            "outside": { phonetic: "/ˌaʊtˈsaɪd/", pos: "preposition/adverb", meaning: "bên ngoài" },
+            "parents": { phonetic: "/ˈpeə.rənts/", pos: "noun (plural)", meaning: "bố mẹ" },
+            "parked": { phonetic: "/pɑːkt/", pos: "verb (V2/V3)", meaning: "được đỗ, đỗ xe" },
+            "play": { phonetic: "/pleɪ/", pos: "verb", meaning: "chơi" },
+            "prefer": { phonetic: "/prɪˈfɜːr/", pos: "verb", meaning: "thích hơn" },
+            "pronunciation": { phonetic: "/prəˌnʌn.siˈeɪ.ʃən/", pos: "noun", meaning: "cách phát âm" },
+            "reads": { phonetic: "/riːdz/", pos: "verb", meaning: "đọc (ngôi 3 số ít)" },
+            "school": { phonetic: "/skuːl/", pos: "noun", meaning: "trường học" },
+            "science": { phonetic: "/ˈsaɪ.əns/", pos: "noun", meaning: "môn Khoa học" },
+            "she": { phonetic: "/ʃiː/", pos: "pronoun", meaning: "cô ấy, bà ấy" },
+            "shoes": { phonetic: "/ʃuːz/", pos: "noun (plural)", meaning: "đôi giày" },
+            "shopping": { phonetic: "/ˈʃɒp.ɪŋ/", pos: "noun / verb (V-ing)", meaning: "mua sắm" },
+            "singapore": { phonetic: "/ˌsɪŋ.əˈpɔːr/", pos: "noun", meaning: "Singapore" },
+            "sister": { phonetic: "/ˈsɪs.tər/", pos: "noun", meaning: "chị/em gái" },
+            "smiling": { phonetic: "/ˈsmaɪ.lɪŋ/", pos: "verb (V-ing)", meaning: "đang mỉm cười" },
+            "soccer": { phonetic: "/ˈsɒk.ər/", pos: "noun", meaning: "bóng đá" },
+            "speak": { phonetic: "/spiːk/", pos: "verb", meaning: "nói" },
+            "speaks": { phonetic: "/spiːks/", pos: "verb", meaning: "nói (ngôi 3 số ít)" },
+            "stay": { phonetic: "/steɪ/", pos: "verb", meaning: "ở lại" },
+            "student": { phonetic: "/ˈstjuː.dənt/", pos: "noun", meaning: "học sinh, sinh viên" },
+            "studies": { phonetic: "/ˈstʌd.iz/", pos: "verb", meaning: "học (ngôi 3 số ít)" },
+            "study": { phonetic: "/ˈstʌd.i/", pos: "verb", meaning: "học, nghiên cứu" },
+            "studying": { phonetic: "/ˈstʌd.i.ɪŋ/", pos: "verb (V-ing)", meaning: "đang học" },
+            "subject": { phonetic: "/ˈsʌb.dʒekt/", pos: "noun", meaning: "môn học" },
+            "sunday": { phonetic: "/ˈsʌn.deɪ/", pos: "noun", meaning: "Chủ nhật" },
+            "supermarket": { phonetic: "/ˈsuː.pəˌmɑː.kɪt/", pos: "noun", meaning: "siêu thị" },
+            "taking": { phonetic: "/ˈteɪ.kɪŋ/", pos: "verb (V-ing)", meaning: "đang đi (xe), đang lấy" },
+            "talking": { phonetic: "/ˈtɔː.kɪŋ/", pos: "verb (V-ing)", meaning: "đang nói chuyện" },
+            "taught": { phonetic: "/tɔːt/", pos: "verb (V2/V3)", meaning: "đã dạy (quá khứ của teach)" },
+            "tea": { phonetic: "/tiː/", pos: "noun", meaning: "trà" },
+            "teaches": { phonetic: "/ˈtiː.tʃɪz/", pos: "verb", meaning: "dạy học (ngôi 3 số ít)" },
+            "teacher": { phonetic: "/ˈtiː.tʃər/", pos: "noun", meaning: "giáo viên" },
+            "the": { phonetic: "/ðə/", pos: "article", meaning: "cái, con, người (mạo từ xác định)" },
+            "they": { phonetic: "/ðeɪ/", pos: "pronoun", meaning: "họ, chúng" },
+            "this": { phonetic: "/ðɪs/", pos: "pronoun", meaning: "cái này, người này" },
+            "three": { phonetic: "/θriː/", pos: "number", meaning: "số ba (3)" },
+            "to": { phonetic: "/tuː/", pos: "preposition", meaning: "đến, để" },
+            "tom": { phonetic: "/tɒm/", pos: "noun", meaning: "tên riêng (Tom)" },
+            "train": { phonetic: "/treɪn/", pos: "noun", meaning: "chuyến tàu, xe lửa" },
+            "travel": { phonetic: "/ˈtræv.əl/", pos: "verb", meaning: "đi lại, du lịch" },
+            "twice": { phonetic: "/twaɪs/", pos: "adverb", meaning: "hai lần" },
+            "two": { phonetic: "/tuː/", pos: "number", meaning: "số hai (2)" },
+            "usually": { phonetic: "/ˈjuː.ʒu.ə.li/", pos: "adverb", meaning: "thường xuyên" },
+            "very": { phonetic: "/ˈver.i/", pos: "adverb", meaning: "rất" },
+            "visit": { phonetic: "/ˈvɪz.ɪt/", pos: "verb", meaning: "thăm, ghé thăm" },
+            "want": { phonetic: "/wɒnt/", pos: "verb", meaning: "muốn" },
+            "wants": { phonetic: "/wɒnts/", pos: "verb", meaning: "muốn (ngôi 3 số ít)" },
+            "we": { phonetic: "/wiː/", pos: "pronoun", meaning: "chúng tôi, chúng ta" },
+            "week": { phonetic: "/wiːk/", pos: "noun", meaning: "tuần" },
+            "weekend": { phonetic: "/ˌwiːkˈend/", pos: "noun", meaning: "ngày cuối tuần" },
+            "weeks": { phonetic: "/wiːks/", pos: "noun (plural)", meaning: "những tuần" },
+            "were": { phonetic: "/wɜːr/", pos: "verb (to be)", meaning: "đã thì, là, ở (quá khứ số nhiều)" },
+            "what": { phonetic: "/wɒt/", pos: "pronoun", meaning: "cái gì, gì" },
+            "when": { phonetic: "/wen/", pos: "adverb", meaning: "khi nào" },
+            "where": { phonetic: "/weər/", pos: "adverb", meaning: "ở đâu" },
+            "which": { phonetic: "/wɪtʃ/", pos: "pronoun", meaning: "cái nào, người nào (lựa chọn)" },
+            "who": { phonetic: "/huː/", pos: "pronoun", meaning: "ai" },
+            "whose": { phonetic: "/huːz/", pos: "pronoun", meaning: "của ai" },
+            "why": { phonetic: "/waɪ/", pos: "adverb", meaning: "tại sao" },
+            "window": { phonetic: "/ˈwɪn.dəʊ/", pos: "noun", meaning: "cửa sổ" },
+            "work": { phonetic: "/wɜːk/", pos: "verb/noun", meaning: "làm việc, công việc" },
+            "works": { phonetic: "/wɜːks/", pos: "verb", meaning: "làm việc (ngôi 3 số ít)" },
+            "yesterday": { phonetic: "/ˈjes.tə.deɪ/", pos: "noun/adverb", meaning: "ngày hôm qua" },
+            "you": { phonetic: "/juː/", pos: "pronoun", meaning: "bạn, các bạn" },
+            "your": { phonetic: "/jɔːr/", pos: "pronoun", meaning: "của bạn, của các bạn" },
+            "800": { phonetic: "/eɪt əˈklɒk/", pos: "number", meaning: "8 giờ" },
+            "900": { phonetic: "/naɪn əˈklɒk/", pos: "number", meaning: "9 giờ" },
+            "12": { phonetic: "/twelv/", pos: "number", meaning: "số 12" }
+        };
+
+        // ==========================================
+        // BIẾN TRẠNG THÁI GAME & AUDIO
+        // ==========================================
+        var currentLevel = 1;
+        var currentLevelData = [];
+        var currentQuestionIndex = 0;
+        var correctCount = 0;
+        var wrongCount = 0;
+        var timeSeconds = 0;
+        var timerInterval = null;
+        var currentWordsObj = []; 
+        var droppedWords = [];    
+        var correctWordArray = []; 
+        var isProcessing = false;
+
+        // Âm thanh Web Audio API
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSound(type) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            if (type === 'success') {
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(523.25, audioCtx.currentTime); 
+                oscillator.frequency.exponentialRampToValueAtTime(1046.50, audioCtx.currentTime + 0.1); 
+                gainNode.gain.setValueAtTime(1, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+                oscillator.start(); oscillator.stop(audioCtx.currentTime + 0.5);
+            } else if (type === 'error') {
+                oscillator.type = 'sawtooth';
+                oscillator.frequency.setValueAtTime(150, audioCtx.currentTime); 
+                gainNode.gain.setValueAtTime(0.5, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                oscillator.start(); oscillator.stop(audioCtx.currentTime + 0.3);
+            }
+        }
+
+        // ==========================================
+        // KHỞI TẠO GAME
+        // ==========================================
+        function startGame(level) {
+            currentLevel = parseInt(level);
+            document.getElementById('level-selector').style.display = 'none';
+            document.getElementById('level-select').value = currentLevel; 
+            
+            currentLevelData = gameData[currentLevel].slice();
+            shuffleArray(currentLevelData);
+            
+            currentQuestionIndex = 0;
+            correctCount = 0;
+            wrongCount = 0;
+            timeSeconds = 0;
+            updateStats();
+            
+            clearInterval(timerInterval);
+            timerInterval = setInterval(function() {
+                timeSeconds++;
+                updateStats();
+            }, 1000);
+
+            loadQuestion();
+        }
+
+        function replayLevel() {
+            if(isProcessing) return;
+            startGame(currentLevel);
+        }
+
+        function loadQuestion() {
+            if (currentQuestionIndex >= currentLevelData.length) {
+                clearInterval(timerInterval);
+                showFeedback("LEVEL COMPLETED!", true);
+                setTimeout(function() {
+                    document.getElementById('level-selector').style.display = 'flex';
+                    document.getElementById('feedback').style.display = 'none';
+                    currentLevelData = [];
+                }, 3000);
+                return;
+            }
+
+            isProcessing = false;
+            var qData = currentLevelData[currentQuestionIndex];
+            
+            document.getElementById('stat-q').innerText = (currentQuestionIndex + 1) + " / " + currentLevelData.length;
+            document.getElementById('q-emoji').innerText = qData.emoji;
+
+            // Xử lý Answer Text (Bọc span cho từ điển nếu là tiếng Anh)
+            if (currentLevel === 1 || currentLevel === 2 || currentLevel === 4) {
+                let wrappedAns = qData.answer.split(/\s+/).map(w => `<span class="clickable-word">${w}</span>`).join(' ');
+                document.getElementById('answer-text').innerHTML = wrappedAns;
+            } else {
+                document.getElementById('answer-text').innerHTML = qData.answer; // Tiếng Việt
+            }
+
+            var cleanQuestion = qData.question.replace(/[?.!]/g, '');
+            correctWordArray = cleanQuestion.split(' ').filter(function(w) { return w.trim() !== ''; });
+            
+            var wordsToShuffle = correctWordArray.slice();
+            shuffleArray(wordsToShuffle);
+
+            var wordBank = document.getElementById('word-bank');
+            var dropArea = document.getElementById('drop-area');
+            
+            wordBank.innerHTML = '';
+            dropArea.innerHTML = '<div class="question-mark" id="q-mark">?</div>';
+            
+            currentWordsObj = [];
+            droppedWords = [];
+
+            wordsToShuffle.forEach(function(wordText, index) {
+                var wordEl = document.createElement('div');
+                wordEl.className = 'word';
+                wordEl.innerText = wordText;
+                wordEl.setAttribute('data-id', index);
+                
+                // Cải tiến: Click chuột trái để học sinh chọn từ nhanh chóng
+                wordEl.onclick = function(e) { handleWordClick(wordEl); };
+                
+                // Click phải / Ấn giữ để mở từ điển
+                wordEl.addEventListener('contextmenu', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    lookupWord(wordText, e);
+                });
+
+                wordBank.appendChild(wordEl);
+                currentWordsObj.push({ el: wordEl, text: wordText, inDrop: false });
+            });
+        }
+
+        // ==========================================
+        // TƯƠNG TÁC (CLICK TO PLACE)
+        // ==========================================
+        function handleWordClick(wordEl) {
+            if(isProcessing) return;
+            var wordDataArray = currentWordsObj.filter(function(w) { return w.el === wordEl; });
+            if (wordDataArray.length === 0) return;
+            var wordData = wordDataArray[0];
+            
+            speakWord(wordData.text);
+
+            var dropArea = document.getElementById('drop-area');
+            var wordBank = document.getElementById('word-bank');
+            var qMark = document.getElementById('q-mark');
+
+            if (!wordData.inDrop) {
+                wordData.inDrop = true;
+                wordEl.className += ' in-drop';
+                dropArea.insertBefore(wordEl, qMark);
+                droppedWords.push(wordData);
+            } else {
+                wordData.inDrop = false;
+                wordEl.className = 'word';
+                wordBank.appendChild(wordEl);
+                droppedWords = droppedWords.filter(function(w) { return w !== wordData; });
+            }
+        }
+
+        function undo() {
+            if(droppedWords.length > 0 && !isProcessing) {
+                var lastWord = droppedWords[droppedWords.length - 1];
+                handleWordClick(lastWord.el);
+            }
+        }
+
+        function restartQuestion() {
+            if(isProcessing) return;
+            while(droppedWords.length > 0) {
+                undo();
+            }
+        }
+
+        // ==========================================
+        // KIỂM TRA ĐÁP ÁN (KÈM SOUND EFFECT)
+        // ==========================================
+        function checkAnswer() {
+            if(isProcessing || droppedWords.length === 0) return;
+            
+            var userWords = [];
+            for (var i = 0; i < droppedWords.length; i++) {
+                userWords.push(droppedWords[i].text);
+            }
+            var userSentence = userWords.join(' ').toLowerCase();
+            var correctSentence = correctWordArray.join(' ').toLowerCase();
+            
+            var qData = currentLevelData[currentQuestionIndex]; // Lấy dữ liệu câu hỏi hiện tại
+
+            if (userSentence === correctSentence) {
+                playSound('success'); 
+                isProcessing = true;
+                correctCount++;
+                updateStats();
+                showFeedback("Correct!", true);
+                triggerFireworks();
+                
+                playAudio(qData); // Phát âm câu đúng
+
+                setTimeout(function() {
+                    document.getElementById('feedback').style.display = 'none';
+                    currentQuestionIndex++;
+                    loadQuestion();
+                }, 2500); 
+
+            } else {
+                playSound('error'); // Phát âm báo lỗi
+                wrongCount++;
+                updateStats();
+                showFeedback("Try again.", false);
+                
+                playAudio(qData); // CẬP NHẬT: Vẫn phát âm câu đáp án đúng để học sinh ghi nhớ
+
+                setTimeout(function() {
+                    document.getElementById('feedback').style.display = 'none';
+                }, 1000);
+            }
+        }
+
+        // ==========================================
+        // TIỆN ÍCH & GIAO DIỆN
+        // ==========================================
+        function updateStats() {
+            document.getElementById('stat-correct').innerText = correctCount;
+            document.getElementById('stat-wrong').innerText = wrongCount;
+            
+            var m = Math.floor(timeSeconds / 60);
+            var s = timeSeconds % 60;
+            var mStr = m < 10 ? '0' + m : m.toString();
+            var sStr = s < 10 ? '0' + s : s.toString();
+            
+            document.getElementById('stat-time').innerText = mStr + ":" + sStr;
+        }
+
+        function showFeedback(text, isCorrect) {
+            var fb = document.getElementById('feedback');
+            fb.innerText = text;
+            fb.className = isCorrect ? 'feedback-correct' : 'feedback-wrong';
+            fb.style.display = 'block';
+        }
+
+        function shuffleArray(array) {
+            for (var i = array.length - 1; i > 0; i--) {
+                var j = Math.floor(Math.random() * (i + 1));
+                var temp = array[i];
+                array[i] = array[j];
+                array[j] = temp;
+            }
+        }
+
+        // ==========================================
+        // TỪ ĐIỂN OFFLINE (LOGIC)
+        // ==========================================
+        function lookupWord(rawText, event) {
+            let cleanWord = rawText.trim().toLowerCase().replace(/[.,!?:'"]/g, '');
+            if (cleanWord.length > 0) {
+                let dictData = offlineDict[cleanWord] || {
+                    phonetic: "/.../",
+                    pos: "unknown",
+                    meaning: "Từ này chưa có trong dữ liệu offline."
+                };
+
+                document.getElementById('dict-word').innerText = cleanWord;
+                document.getElementById('dict-phonetic').innerText = dictData.phonetic;
+                document.getElementById('dict-pos').innerText = dictData.pos;
+                document.getElementById('dict-meaning').innerText = dictData.meaning;
+
+                let popup = document.getElementById('dict-popup');
+                popup.style.display = 'block';
+
+                let posX = event.pageX || (event.clientX + window.scrollX);
+                let posY = event.pageY || (event.clientY + window.scrollY);
+                
+                if(posX + 420 > window.innerWidth) posX = window.innerWidth - 420;
+                if(posY + 250 > window.innerHeight) posY = window.innerHeight - 250;
+
+                popup.style.left = (posX + 10) + 'px';
+                popup.style.top = (posY + 10) + 'px';
+
+                if ('speechSynthesis' in window) {
+                    let msg = new SpeechSynthesisUtterance(cleanWord);
+                    msg.lang = 'en-US';
+                    window.speechSynthesis.speak(msg);
+                }
+            }
+        }
+
+        function closeDict() {
+            document.getElementById('dict-popup').style.display = 'none';
+        }
+
+        function playDictAudio() {
+            let word = document.getElementById('dict-word').innerText;
+            if ('speechSynthesis' in window) {
+                let msg = new SpeechSynthesisUtterance(word);
+                msg.lang = 'en-US';
+                window.speechSynthesis.speak(msg);
+            }
+        }
+
+        // Bắt sự kiện click lên chữ tiếng Anh trong câu gốc (Answer box)
+        document.addEventListener('click', function(e) {
+            if (e.target.classList && e.target.classList.contains('clickable-word')) {
+                lookupWord(e.target.innerText, e);
+                return;
+            }
+            let popup = document.getElementById('dict-popup');
+            if (popup.style.display === 'block' && !popup.contains(e.target) && !e.target.classList.contains('dict-audio-btn')) {
+                closeDict();
+            }
+        });
+        
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeDict();
+        });
+
+
+        // ==========================================
+        // PHÁT ÂM (Click 1 từ / Phát mp3 / Phát TTS)
+        // ==========================================
+        function speakWord(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); 
+                var utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = 1.0; 
+                
+                var voices = window.speechSynthesis.getVoices();
+                var usVoiceArray = voices.filter(function(v) { 
+                    return v.lang === 'en-US' && v.name.indexOf('Google') !== -1; 
+                });
+                if(usVoiceArray.length > 0) utterance.voice = usVoiceArray[0];
+
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function playAudio(qData) {
+            if(!qData.audio) return;
+            var audio = new Audio(qData.audio);
+            
+            audio.play().catch(function(e) {
+                console.log("Không tìm thấy file âm thanh:", qData.audio, "-> Đang dùng giọng đọc Web.");
+                speakUS_fallback(qData.question);
+            });
+        }
+
+        function speakUS_fallback(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                var utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.85; 
+                
+                var voices = window.speechSynthesis.getVoices();
+                var usVoiceArray = voices.filter(function(v) { 
+                    return v.lang === 'en-US' && v.name.indexOf('Google') !== -1; 
+                });
+                if(usVoiceArray.length > 0) utterance.voice = usVoiceArray[0];
+
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+        
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = function() { window.speechSynthesis.getVoices(); };
+        }
+
+        function showTranslation(text) {
+            var toast = document.getElementById('translation-toast');
+            toast.innerText = text;
+            toast.style.display = 'block';
+            setTimeout(function() { toast.style.display = 'none'; }, 3500);
+        }
+
+        var board = document.getElementById('game-board');
+        var pressTimer;
+
+        // Dịch toàn câu khi click chuột phải / Ấn giữ ra nền hoặc khung
+        var handleTranslateAction = function(e) {
+            if (e.target.classList.contains('word') || e.target.classList.contains('clickable-word')) return; // Bỏ qua nếu đang tra từ
+            
+            if (currentLevelData.length === 0 || currentQuestionIndex >= currentLevelData.length) return;
+            e.preventDefault();
+            var qData = currentLevelData[currentQuestionIndex];
+            playAudio(qData);
+            showTranslation(qData.translation);
+        };
+
+        board.addEventListener('contextmenu', handleTranslateAction);
+
+        board.addEventListener('touchstart', function(e) {
+            if (e.target.classList.contains('word') || e.target.classList.contains('clickable-word')) return;
+            pressTimer = setTimeout(function() { handleTranslateAction(e); }, 800);
+        });
+        board.addEventListener('touchend', function() { clearTimeout(pressTimer); });
+        board.addEventListener('touchmove', function() { clearTimeout(pressTimer); });
+
+        // ==========================================
+        // HIỆU ỨNG PHÁO HOA (CANVAS)
+        // ==========================================
+        var canvas = document.getElementById('fireworks');
+        var ctx = canvas.getContext('2d');
+        var particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function triggerFireworks() {
+            var x = canvas.width / 2;
+            var y = canvas.height / 2;
+            var colors = ['#f1c40f', '#e74c3c', '#3498db', '#2ecc71', '#9b59b6'];
+            
+            // GIẢM LAG ĐIỆN THOẠI: Giảm số lượng hạt trên màn hình nhỏ
+            var particleCount = window.innerWidth < 768 ? 30 : 80;
+            
+            for(var i=0; i<particleCount; i++) {
+                particles.push({
+                    x: x, y: y,
+                    vx: (Math.random() - 0.5) * 20,
+                    vy: (Math.random() - 0.5) * 20,
+                    size: Math.random() * 6 + 2,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    life: 1,
+                    decay: Math.random() * 0.02 + 0.015
+                });
+            }
+            if(particles.length <= particleCount) animateFireworks();
+        }
+
+        function animateFireworks() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for(var i = particles.length - 1; i >= 0; i--) {
+                var p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.5;
+                p.life -= p.decay;
+                
+                if(p.life <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+                
+                ctx.globalAlpha = p.life;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+            
+            if(particles.length > 0) {
+                requestAnimationFrame(animateFireworks);
+            }
+        }
+    </script>
+</body>
+</html>

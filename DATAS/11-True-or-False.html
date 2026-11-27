@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>True or False Activity</title>
+    <style>
+        /* Typography & Reset */
+        @font-face {
+            font-family: 'UTM Avo';
+            src: local('UTM Avo'), local('Arial'), sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'UTM Avo', Arial, sans-serif;
+        }
+
+        body {
+            background-color: #ffffff;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Top Bar */
+        header {
+            background-color: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+            padding: 5px 15px; /* Ép mỏng header */
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            gap: 10px;
+        }
+
+        /* Toolbar Styles */
+        .toolbar {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .tool-btn {
+            padding: 5px 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            border: 2px solid #ced4da;
+            border-radius: 6px;
+            background: #ffffff;
+            font-weight: bold;
+            color: #495057;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .tool-btn:hover {
+            background: #e9ecef;
+        }
+
+        .tool-btn.active {
+            background: #4CAF50;
+            color: white;
+            border-color: #4CAF50;
+        }
+
+        .header-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            flex: 1;
+            text-align: center;
+        }
+
+        .stats {
+            display: flex;
+            gap: 15px;
+            color: #495057;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        /* Layout */
+        .container {
+            display: flex;
+            flex: 1;
+            max-width: 1500px;
+            margin: 0 auto;
+            width: 100%;
+            padding: 10px;
+            gap: 15px;
+            overflow: hidden;
+        }
+
+        .left-panel {
+            flex: 50%;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            overflow-y: auto;
+            padding-right: 5px;
+            padding-bottom: 5px;
+        }
+
+        .left-panel::-webkit-scrollbar {
+            width: 5px;
+        }
+        .left-panel::-webkit-scrollbar-thumb {
+            background: #ccc;
+            border-radius: 10px;
+        }
+
+        .right-panel {
+            flex: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+        }
+
+        .right-panel img {
+            width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border: 2px solid #e9ecef;
+        }
+
+        /* Question Cards */
+        .question-card {
+            background: #ffffff;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+            transition: all 0.3s ease;
+        }
+
+        .question-card:hover {
+            border-color: #ced4da;
+        }
+
+        /* Play Button */
+        .play-btn {
+            background-color: #e9ecef;
+            border: none;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+
+        .play-btn:hover {
+            background-color: #dee2e6;
+            transform: scale(1.05);
+        }
+
+        .play-btn svg {
+            width: 18px;
+            height: 18px;
+            fill: #495057;
+            margin-left: 2px;
+        }
+
+        /* Question Text */
+        .sentence {
+            flex: 1;
+            font-size: 1.3rem;
+            line-height: 1.2;
+            color: #212529;
+        }
+
+        .prefix {
+            font-weight: bold;
+            margin-right: 6px;
+        }
+
+        /* True/False Buttons */
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .tf-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            background: transparent;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tf-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-true {
+            border: 3px solid #4CAF50;
+            color: #4CAF50;
+        }
+
+        .btn-true:hover:not(:disabled) {
+            background-color: #e8f5e9;
+        }
+
+        .btn-false {
+            border: 3px solid #FF9800;
+            color: #FF9800;
+        }
+
+        .btn-false:hover:not(:disabled) {
+            background-color: #fff3e0;
+        }
+
+        /* Correct / Wrong States */
+        .btn-true.correct {
+            background-color: #4CAF50 !important;
+            color: white !important;
+            border-color: #4CAF50 !important;
+        }
+
+        .btn-false.wrong {
+            background-color: #F44336 !important;
+            color: white !important;
+            border-color: #F44336 !important;
+        }
+
+        /* Canvas cho Pen Touch */
+        #draw-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none; /* Khóa tương tác mặc định */
+            z-index: 999; /* Đè lên toàn bộ ngoại trừ Modal */
+        }
+
+        /* Animations */
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+        .pop-anim {
+            animation: pop 0.4s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .shake-anim {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* Modal Overlay */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-card {
+            background: white;
+            padding: 30px 40px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transform: scale(0.8);
+            transition: transform 0.3s;
+            position: relative;
+            z-index: 1001;
+        }
+
+        .modal-overlay.show .modal-card {
+            transform: scale(1);
+        }
+
+        .modal-card h2 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+
+        .modal-card p {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            color: #495057;
+        }
+
+        .restart-btn {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.2s;
+        }
+
+        .restart-btn:hover {
+            background-color: #388E3C;
+        }
+
+        #confetti-canvas {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 900px) {
+            body {
+                height: auto;
+                overflow: auto;
+            }
+            header {
+                flex-wrap: wrap;
+            }
+            .header-title {
+                order: 3;
+                width: 100%;
+                margin-top: 5px;
+            }
+            .container {
+                flex-direction: column;
+                height: auto;
+            }
+            .right-panel {
+                order: -1; 
+                width: 100%;
+                height: 35vh;
+            }
+            .left-panel {
+                width: 100%;
+                padding-right: 0;
+                overflow-y: visible;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Lớp Canvas dành cho Pen Touch -->
+    <canvas id="draw-canvas"></canvas>
+
+    <header>
+        <div class="toolbar">
+            <button class="tool-btn" onclick="window.location.href='../PRESENT CONTINUOUS TENSE.html'">🏠 Trang chủ</button>
+            <button class="tool-btn" onclick="replayGame()" title="Chơi lại và đảo câu hỏi">🔄 Replay (Trộn câu)</button>
+            <button class="tool-btn" id="btn-toggle-vn" onclick="toggleVietnamese()" title="Hiện/Ẩn tất cả bản dịch">💡 Hiện tất cả dịch</button>
+            <button class="tool-btn" id="pen-toggle" onclick="togglePen()">✏️ Pen: OFF</button>
+            <button class="tool-btn" onclick="clearCanvas()">🗑️ Clear</button>
+        </div>
+        <div class="header-title">Look at the picture. Are the sentences true (T) or false (F)?</div>
+        <div class="stats">
+            <div id="score-display" style="color: #2e7d32;">✔ Đúng: 0 / 8</div>
+            <div id="wrong-display" style="color: #c62828;">✖ Sai: 0</div>
+            <div id="progress-display">Tiến độ: 0%</div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Left Panel: Questions -->
+        <div class="left-panel" id="questions-container">
+            <!-- Questions will be injected here via JavaScript -->
+        </div>
+
+        <!-- Right Panel: Image -->
+        <div class="right-panel">
+            <img src="images/01.png" alt="Activity Reference Image" />
+        </div>
+    </div>
+
+    <!-- Finish Modal -->
+    <div class="modal-overlay" id="finish-modal">
+        <canvas id="confetti-canvas"></canvas>
+        <div class="modal-card">
+            <h2 id="modal-title">Excellent!</h2>
+            <p id="modal-score">Đúng: 0 / 8 | Sai: 0</p>
+            <button class="restart-btn" onclick="replayGame()">🔄 Replay (Trộn câu hỏi)</button>
+        </div>
+    </div>
+
+    <script>
+        // Data parsed from Question.txt (Full 8 questions) with Offline Vietnamese Translation
+        const questionsData = [
+            { id: 0, prefix: "1", text: "José is walking along the street.", vi: "José đang đi bộ dọc theo con phố.", isTrue: false, audioFile: "sounds/question1.mp3" },
+            { id: 1, prefix: "2", text: "Clare is riding her bike.", vi: "Clare đang đạp xe đạp của cô ấy.", isTrue: true, audioFile: "sounds/question2.mp3" },
+            { id: 2, prefix: "3", text: "Gina and Joe are carrying bags.", vi: "Gina và Joe đang mang/xách túi.", isTrue: true, audioFile: "sounds/question3.mp3" },
+            { id: 3, prefix: "4", text: "Jon is eating an apple.", vi: "Jon đang ăn một quả táo.", isTrue: false, audioFile: "sounds/question4.mp3" },
+            { id: 4, prefix: "5", text: "Anna is reading a book.", vi: "Anna đang đọc một cuốn sách.", isTrue: false, audioFile: "sounds/question5.mp3" },
+            { id: 5, prefix: "6", text: "Lisa is talking on her phone.", vi: "Lisa đang nói chuyện điện thoại.", isTrue: true, audioFile: "sounds/question6.mp3" },
+            { id: 6, prefix: "7", text: "Tony and Amy are wearing jeans.", vi: "Tony và Amy đang mặc quần jeans.", isTrue: false, audioFile: "sounds/question7.mp3" },
+            { id: 7, prefix: "8", text: "Marta is buying some bread.", vi: "Marta đang mua một ít bánh mì.", isTrue: true, audioFile: "sounds/question8.mp3" }
+        ];
+
+        // State variables
+        let score = 0;
+        let wrong = 0;
+        let completedQuestions = 0;
+        let showVietnamese = false;
+        const totalQuestions = questionsData.length;
+        const synth = window.speechSynthesis;
+        let currentAudioObj = null;
+
+        function toggleVietnamese() {
+            showVietnamese = !showVietnamese;
+            const btn = document.getElementById('btn-toggle-vn');
+            if (btn) btn.innerText = showVietnamese ? '🙈 Ẩn tất cả dịch' : '💡 Hiện tất cả dịch';
+            document.querySelectorAll('.vn-trans-text').forEach(el => {
+                el.style.display = showVietnamese ? 'block' : 'none';
+            });
+        }
+
+        function toggleItemTrans(index) {
+            const el = document.getElementById(`trans-text-${index}`);
+            if (el) {
+                const isHidden = el.style.display === 'none' || el.style.display === '';
+                el.style.display = isHidden ? 'block' : 'none';
+            }
+        }
+
+        // Initialize App
+        function init() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = '';
+            
+            questionsData.forEach((q, index) => {
+                q.attempted = false;
+                q.resolved = false;
+                
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.id = `question-${index}`;
+                
+                const transDisplay = showVietnamese ? 'block' : 'none';
+                
+                card.innerHTML = `
+                    <button class="play-btn" onclick="playQuestionOnly(${index})" title="Listen to sentence">
+                        <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    </button>
+                    <div class="sentence">
+                        <div><span class="prefix">${q.prefix}</span> ${q.text}</div>
+                        <div style="margin-top: 5px;">
+                            <span onclick="toggleItemTrans(${index})" style="cursor: pointer; font-size: 0.82rem; font-weight: 700; color: #1565c0; background: #e3f2fd; border: 1px solid #bbdefb; padding: 2px 8px; border-radius: 12px; display: inline-flex; align-items: center; gap: 4px; user-select: none;">💡 Xem dịch</span>
+                            <div id="trans-text-${index}" class="vn-trans-text" style="display: ${transDisplay}; font-size: 0.95rem; color: #1565c0; font-weight: normal; margin-top: 4px; font-style: italic;">👉 ${q.vi}</div>
+                        </div>
+                    </div>
+                    <div class="actions">
+                        <button class="tf-btn btn-true" id="btn-true-${index}" onclick="handleAnswer(${index}, true, this)">T</button>
+                        <button class="tf-btn btn-false" id="btn-false-${index}" onclick="handleAnswer(${index}, false, this)">F</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            updateTopBar();
+        }
+
+        // ================= PEN DRAWING LOGIC =================
+        const drawCanvas = document.getElementById('draw-canvas');
+        const ctx = drawCanvas.getContext('2d');
+        let isDrawing = false;
+        let isPenActive = false;
+
+        function resizeCanvas() {
+            drawCanvas.width = window.innerWidth;
+            drawCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function togglePen() {
+            isPenActive = !isPenActive;
+            const btn = document.getElementById('pen-toggle');
+            if(isPenActive) {
+                btn.classList.add('active');
+                btn.innerText = '✏️ Pen: ON';
+                drawCanvas.style.pointerEvents = 'auto'; // Cho phép vẽ
+            } else {
+                btn.classList.remove('active');
+                btn.innerText = '✏️ Pen: OFF';
+                drawCanvas.style.pointerEvents = 'none'; // Tắt vẽ, cho phép click nút ở dưới
+            }
+        }
+
+        function clearCanvas() {
+            ctx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+        }
+
+        function startPosition(e) {
+            if(!isPenActive) return;
+            isDrawing = true;
+            draw(e);
+        }
+        
+        function endPosition() {
+            isDrawing = false;
+            ctx.beginPath();
+        }
+
+        function draw(e) {
+            if(!isDrawing || !isPenActive) return;
+            e.preventDefault(); // Ngăn cuộn trang khi đang vẽ trên màn cảm ứng
+
+            let clientX, clientY;
+            if(e.type.includes('touch')) {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+            } else {
+                clientX = e.clientX;
+                clientY = e.clientY;
+            }
+
+            ctx.lineWidth = 4;
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = '#FF0000'; // Màu mực đỏ
+
+            ctx.lineTo(clientX, clientY);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(clientX, clientY);
+        }
+
+        drawCanvas.addEventListener('mousedown', startPosition);
+        drawCanvas.addEventListener('mouseup', endPosition);
+        drawCanvas.addEventListener('mousemove', draw);
+        drawCanvas.addEventListener('touchstart', startPosition, {passive: false});
+        drawCanvas.addEventListener('touchend', endPosition);
+        drawCanvas.addEventListener('touchmove', draw, {passive: false});
+
+        // ================= AUDIO LOGIC =================
+        function getPreferredVoice() {
+            const voices = synth.getVoices();
+            const preferredNames = ['Google US English Female', 'Microsoft Aria', 'Microsoft Jenny', 'Samantha'];
+            for (let name of preferredNames) {
+                const voice = voices.find(v => v.name.includes(name));
+                if (voice) return voice;
+            }
+            return voices.find(v => v.lang === 'en-US') || voices[0];
+        }
+
+        function speakText(text, callback) {
+            synth.cancel(); 
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.voice = getPreferredVoice();
+            utterance.lang = 'en-US';
+            utterance.rate = 0.88;
+            
+            if (callback) {
+                utterance.onend = callback;
+                utterance.onerror = callback;
+            }
+            synth.speak(utterance);
+        }
+
+        function playQuestionOnly(index) {
+            const q = questionsData[index];
+            if (currentAudioObj) {
+                currentAudioObj.pause();
+                currentAudioObj.currentTime = 0;
+            }
+            synth.cancel();
+
+            if (q.audioFile) {
+                currentAudioObj = new Audio(q.audioFile);
+                currentAudioObj.play().catch(e => {
+                    speakText(q.text, null);
+                });
+            } else {
+                speakText(q.text, null);
+            }
+        }
+
+        // HÀM MỚI: Đọc/Phát âm câu sau âm thanh kết quả
+        function playSentenceAudio(index, callback) {
+            const q = questionsData[index];
+            if (currentAudioObj) { currentAudioObj.pause(); }
+            synth.cancel();
+
+            if (q.audioFile) {
+                currentAudioObj = new Audio(q.audioFile);
+                currentAudioObj.play().then(() => {
+                    currentAudioObj.onended = callback;
+                }).catch(e => {
+                    // Nếu lỗi MP3, chuyển sang đọc TTS tự động
+                    speakText(q.text, callback);
+                });
+            } else {
+                speakText(q.text, callback);
+            }
+        }
+
+        function handleAnswer(index, selectedAnswer, btnElement) {
+            const q = questionsData[index];
+            if (q.resolved) return; 
+
+            if (currentAudioObj) currentAudioObj.pause();
+            synth.cancel();
+
+            const trueBtn = document.getElementById(`btn-true-${index}`);
+            const falseBtn = document.getElementById(`btn-false-${index}`);
+            
+            trueBtn.disabled = true;
+            falseBtn.disabled = true;
+
+            const isCorrect = (q.isTrue === selectedAnswer);
+
+            if (isCorrect) {
+                btnElement.classList.add('correct', 'pop-anim');
+                q.resolved = true;
+                completedQuestions++;
+
+                if (!q.attempted) {
+                    score++; 
+                }
+                q.attempted = true;
+                updateTopBar();
+
+                currentAudioObj = new Audio('sounds/correct.mp3');
+                currentAudioObj.play().catch(e => console.log(e));
+                
+                // Khi âm thanh Đúng kết thúc -> Phát âm câu hoàn chỉnh
+                currentAudioObj.onended = () => {
+                    playSentenceAudio(index, () => {
+                        scrollToNext(index);
+                    });
+                };
+
+            } else {
+                btnElement.classList.add('wrong', 'shake-anim');
+                q.attempted = true;
+                wrong++;
+                updateTopBar();
+                
+                currentAudioObj = new Audio('sounds/wrong.mp3');
+                currentAudioObj.play().catch(e => console.log(e));
+                
+                // Khi âm thanh Sai kết thúc -> Phát âm câu hoàn chỉnh
+                currentAudioObj.onended = () => {
+                    playSentenceAudio(index, () => {
+                        if (selectedAnswer === true) {
+                            falseBtn.disabled = false;
+                        } else {
+                            trueBtn.disabled = false;
+                        }
+                        btnElement.classList.remove('wrong', 'shake-anim');
+                    });
+                };
+            }
+        }
+
+        function scrollToNext(currentIndex) {
+            let nextIndex = currentIndex + 1;
+            while (nextIndex < totalQuestions && questionsData[nextIndex].resolved) {
+                nextIndex++;
+            }
+
+            if (nextIndex < totalQuestions) {
+                const nextCard = document.getElementById(`question-${nextIndex}`);
+                nextCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } else {
+                checkCompletion();
+            }
+        }
+
+        function updateTopBar() {
+            const progress = Math.round((completedQuestions / totalQuestions) * 100);
+            document.getElementById('score-display').innerText = `✔ Đúng: ${score} / ${totalQuestions}`;
+            document.getElementById('wrong-display').innerText = `✖ Sai: ${wrong}`;
+            document.getElementById('progress-display').innerText = `Tiến độ: ${progress}%`;
+        }
+
+        function checkCompletion() {
+            if (completedQuestions === totalQuestions) {
+                setTimeout(showFinishModal, 800);
+            }
+        }
+
+        function showFinishModal() {
+            const modal = document.getElementById('finish-modal');
+            const title = document.getElementById('modal-title');
+            const scoreText = document.getElementById('modal-score');
+            
+            scoreText.innerText = `Kết quả: Đúng ${score} / ${totalQuestions} | Sai: ${wrong}`;
+            
+            if (score === totalQuestions && wrong === 0) {
+                title.innerText = "Excellent! (Xuất sắc)";
+                title.style.color = "#4CAF50";
+                let winAudio = new Audio('sounds/win.mp3');
+                winAudio.play().catch(e => {});
+                fireConfetti();
+            } else {
+                title.innerText = "Hoàn thành bài tập!";
+                title.style.color = "#FF9800";
+            }
+            
+            modal.classList.add('show');
+        }
+
+        function replayGame() {
+            score = 0;
+            wrong = 0;
+            completedQuestions = 0;
+            if (currentAudioObj) {
+                currentAudioObj.pause();
+                currentAudioObj.currentTime = 0;
+            }
+            synth.cancel();
+            clearCanvas();
+            const modal = document.getElementById('finish-modal');
+            modal.classList.remove('show');
+            
+            // Xóa và trộn ngẫu nhiên toàn bộ câu hỏi
+            questionsData.sort(() => Math.random() - 0.5);
+            init();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Vanilla JS Confetti Animation
+        function fireConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            
+            const pieces = [];
+            const colors = ['#f44336', '#e91e63', '#9c27b0', '#2196f3', '#4CAF50', '#FFEB3B', '#FF9800'];
+            
+            for (let i = 0; i < 150; i++) {
+                pieces.push({
+                    x: canvas.width / 2,
+                    y: canvas.height / 2 + 100,
+                    vx: (Math.random() - 0.5) * 25,
+                    vy: (Math.random() - 1) * 25 - 5,
+                    size: Math.random() * 12 + 6,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    rotation: Math.random() * 360,
+                    rotationSpeed: (Math.random() - 0.5) * 15
+                });
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let active = false;
+                
+                pieces.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.4; 
+                    p.rotation += p.rotationSpeed;
+                    
+                    if (p.y < canvas.height) active = true;
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rotation * Math.PI / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                    ctx.restore();
+                });
+
+                if (active) {
+                    requestAnimationFrame(animate);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            animate();
+        }
+
+        if (speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = getPreferredVoice;
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
